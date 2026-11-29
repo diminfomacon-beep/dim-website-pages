@@ -54,6 +54,11 @@
   .copy-btn{display:block;width:100%;border:0;border-top:1px solid var(--line);background:#fff;color:var(--teal);font-weight:800;padding:13px;cursor:pointer;font-size:.95rem;font-family:inherit}
   .copy-btn:hover{background:var(--teal-soft)}
   .copy-btn.done{background:var(--teal);color:#fff}
+  details.tpl summary.tpl-head{cursor:pointer;list-style:none}
+  details.tpl summary.tpl-head::-webkit-details-marker{display:none}
+  details.tpl summary.tpl-head::after{content:'\25B8';color:var(--teal);font-weight:800;margin-left:8px}
+  details.tpl[open] summary.tpl-head::after{content:'\25BE'}
+  details.tpl:not([open]) summary.tpl-head{border-bottom:0}
   /* tabs (workflow page) */
   .tabs{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:0 0 28px}
   .tab-btn{padding:10px 20px;border-radius:999px;border:1px solid var(--line);background:#fff;color:var(--teal);font-weight:700;cursor:pointer;font-size:.95rem;font-family:inherit}
@@ -164,7 +169,7 @@
   <p class="sub">Quotes and replies to send customers. Tap <b>Copy template</b>, fill in the [brackets], and send.</p>
 </header>
 <section>
-<div class="tpl"><div class="tpl-head"><span class="tpl-logo logo-bg"></span><b>QR Gift Experience Quote</b><span class="tag">Quote</span></div><div class="tpl-body" id="rt-qr">Hi <span class="ph">[Name]</span>,
+<details class="tpl"><summary class="tpl-head"><span class="tpl-logo logo-bg"></span><b>QR Gift Experience Quote</b><span class="tag">Quote</span></summary><div class="tpl-body" id="rt-qr">Hi <span class="ph">[Name]</span>,
 
 Thank you for choosing a QR Gift Experience! Here is your quote:
 
@@ -187,8 +192,8 @@ Just reply to this message to confirm, or let us know if you would like any chan
 Thank you!
 Dana
 D.I.M. Bright Ideas
-(478) 382-0150 | info@dimbrightideas.com</div><button class="copy-btn" onclick="copyTpl(this, 'rt-qr')">Copy template</button></div>
-<div class="tpl"><div class="tpl-head"><span class="tpl-logo logo-bg"></span><b>Gift Planning — Individual</b><span class="tag">Quote</span></div><div class="tpl-body" id="rt-gp-ind">Hi <span class="ph">[Name]</span>,
+(478) 382-0150 | info@dimbrightideas.com</div><button class="copy-btn" onclick="copyTpl(this, 'rt-qr')">Copy template</button></details>
+<details class="tpl"><summary class="tpl-head"><span class="tpl-logo logo-bg"></span><b>Gift Planning — Individual</b><span class="tag">Quote</span></summary><div class="tpl-body" id="rt-gp-ind">Hi <span class="ph">[Name]</span>,
 
 Thank you for choosing Gift Planning! Here is how it works:
 
@@ -207,8 +212,8 @@ If you would like any changes to the plan, just let us know.
 Thank you!
 Dana
 D.I.M. Bright Ideas
-(478) 382-0150 | info@dimbrightideas.com</div><button class="copy-btn" onclick="copyTpl(this, 'rt-gp-ind')">Copy template</button></div>
-<div class="tpl"><div class="tpl-head"><span class="tpl-logo logo-bg"></span><b>Gift Planning — Corporate</b><span class="tag">Quote</span></div><div class="tpl-body" id="rt-gp-corp">Hi <span class="ph">[Name]</span>,
+(478) 382-0150 | info@dimbrightideas.com</div><button class="copy-btn" onclick="copyTpl(this, 'rt-gp-ind')">Copy template</button></details>
+<details class="tpl"><summary class="tpl-head"><span class="tpl-logo logo-bg"></span><b>Gift Planning — Corporate</b><span class="tag">Quote</span></summary><div class="tpl-body" id="rt-gp-corp">Hi <span class="ph">[Name]</span>,
 
 Thank you for your corporate gift request! Here is how it works:
 
@@ -228,8 +233,8 @@ If you would like any changes, just let us know.
 Thank you!
 Dana
 D.I.M. Bright Ideas
-(478) 382-0150 | info@dimbrightideas.com</div><button class="copy-btn" onclick="copyTpl(this, 'rt-gp-corp')">Copy template</button></div>
-<div class="tpl"><div class="tpl-head"><span class="tpl-logo logo-bg"></span><b>Custom Quote Request</b><span class="tag">Quote</span></div><div class="tpl-body" id="rt-quote">Hi <span class="ph">[Name]</span>,
+(478) 382-0150 | info@dimbrightideas.com</div><button class="copy-btn" onclick="copyTpl(this, 'rt-gp-corp')">Copy template</button></details>
+<details class="tpl"><summary class="tpl-head"><span class="tpl-logo logo-bg"></span><b>Custom Quote Request</b><span class="tag">Quote</span></summary><div class="tpl-body" id="rt-quote">Hi <span class="ph">[Name]</span>,
 
 Thank you for your quote request! Here is your quote:
 
@@ -248,8 +253,8 @@ If you would like any changes, just let us know.
 Thank you!
 Dana
 D.I.M. Bright Ideas
-(478) 382-0150 | info@dimbrightideas.com</div><button class="copy-btn" onclick="copyTpl(this, 'rt-quote')">Copy template</button></div>
-<div class="tpl"><div class="tpl-head"><span class="tpl-logo logo-bg"></span><b>Design Studio Submission</b><span class="tag">Reply</span></div><div class="tpl-body" id="rt-design">Hi <span class="ph">[Name]</span>,
+(478) 382-0150 | info@dimbrightideas.com</div><button class="copy-btn" onclick="copyTpl(this, 'rt-quote')">Copy template</button></details>
+<details class="tpl"><summary class="tpl-head"><span class="tpl-logo logo-bg"></span><b>Design Studio Submission</b><span class="tag">Reply</span></summary><div class="tpl-body" id="rt-design">Hi <span class="ph">[Name]</span>,
 
 Thank you — we received your design! Here is what we have:
 
@@ -266,8 +271,8 @@ If you would like any changes to the design, just send them our way.
 Thank you!
 Dana
 D.I.M. Bright Ideas
-(478) 382-0150 | info@dimbrightideas.com</div><button class="copy-btn" onclick="copyTpl(this, 'rt-design')">Copy template</button></div>
-<div class="tpl"><div class="tpl-head"><span class="tpl-logo logo-bg"></span><b>Ask for a Review — Message</b><span class="tag">Reply</span></div><div class="tpl-body" id="rt-review">Hi <span class="ph">[Name]</span>,
+(478) 382-0150 | info@dimbrightideas.com</div><button class="copy-btn" onclick="copyTpl(this, 'rt-design')">Copy template</button></details>
+<details class="tpl"><summary class="tpl-head"><span class="tpl-logo logo-bg"></span><b>Ask for a Review — Message</b><span class="tag">Reply</span></summary><div class="tpl-body" id="rt-review">Hi <span class="ph">[Name]</span>,
 
 Thank you so much for your order! We hope <span class="ph">[you / they]</span> love <span class="ph">[it]</span>.
 
@@ -277,8 +282,8 @@ Here is the link: <a href="https://search.google.com/local/writereview?placeid=C
 
 Thank you again!
 Dana
-D.I.M. Bright Ideas</div><button class="copy-btn" onclick="copyTpl(this, 'rt-review')">Copy template</button></div>
-<div class="tpl"><div class="tpl-head"><span class="tpl-logo logo-bg"></span><b>Order Confirmation</b><span class="tag">Reply</span></div><div class="tpl-body" id="rt-order">Hi <span class="ph">[Name]</span>,
+D.I.M. Bright Ideas</div><button class="copy-btn" onclick="copyTpl(this, 'rt-review')">Copy template</button></details>
+<details class="tpl"><summary class="tpl-head"><span class="tpl-logo logo-bg"></span><b>Order Confirmation</b><span class="tag">Reply</span></summary><div class="tpl-body" id="rt-order">Hi <span class="ph">[Name]</span>,
 
 Thank you for your order! It is confirmed:
 
@@ -292,7 +297,7 @@ We will let you know as soon as your order is ready.
 Thank you!
 Dana
 D.I.M. Bright Ideas
-(478) 382-0150 | info@dimbrightideas.com</div><button class="copy-btn" onclick="copyTpl(this, 'rt-order')">Copy template</button></div>
+(478) 382-0150 | info@dimbrightideas.com</div><button class="copy-btn" onclick="copyTpl(this, 'rt-order')">Copy template</button></details>
 </section>
 <footer><p>D.I.M. Bright Ideas LLC &middot; Internal templates &mdash; fill in the [brackets] before sending.</p></footer>
 
