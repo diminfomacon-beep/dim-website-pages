@@ -152,71 +152,135 @@
   .ck-item.done{opacity:.6}
   .ck-item.done b{text-decoration:line-through}
   footer{border-top:1px solid var(--line);padding-top:16px;color:var(--faint);font-size:.88rem;text-align:center;margin-top:30px}
+
+  /* calendar */
+  .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:22px}
+  @media (max-width:640px){.stats{grid-template-columns:1fr 1fr}}
+  .stat{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:16px;text-align:center}
+  .stat b{font-size:2rem;color:var(--teal);display:block;line-height:1.1}
+  .stat span{color:var(--muted);font-size:.88rem}
+  .legend{display:flex;flex-wrap:wrap;gap:8px 16px;margin-bottom:16px}
+  .legend span{display:inline-flex;align-items:center;gap:6px;font-size:.88rem;color:var(--muted)}
+  .cal-nav{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+  .cal-nav h2{margin:0}
+  .cal-nav button{border:1.5px solid var(--line);background:#fff;color:var(--teal);font-weight:800;font-size:1.1rem;border-radius:10px;width:42px;height:42px;cursor:pointer;font-family:inherit}
+  .cal-nav button:hover{background:var(--teal-soft)}
+  .cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+  .cal-dow{text-align:center;font-size:.8rem;font-weight:700;color:var(--faint);padding:6px 0}
+  .cal-day{background:var(--card);border:1px solid var(--line);border-radius:10px;min-height:74px;padding:6px 6px 4px;cursor:default;position:relative}
+  .cal-day.empty{background:transparent;border-color:transparent}
+  .cal-day.has-event{cursor:pointer;border-color:var(--teal)}
+  .cal-day.has-event:hover{background:var(--teal-soft)}
+  .cal-day.today{outline:2px solid var(--gold)}
+  .cal-day .dnum{font-size:.85rem;font-weight:700;color:var(--muted);display:block}
+  .cal-day .shape{width:18px;height:18px;margin:4px auto 2px}
+  .cal-day .elabel{font-size:.68rem;line-height:1.15;color:var(--ink);text-align:center;display:block;font-weight:600}
+  .cal-day .estat{font-size:.62rem;color:var(--faint);text-align:center;display:block}
+  .shape{width:18px;height:18px;display:block}
+  .shape.circle{border-radius:50%}
+  .shape.square{border-radius:4px}
+  .shape.diamond{transform:rotate(45deg);border-radius:3px;width:15px;height:15px;margin:2px auto}
+  .shape.triangle{width:0;height:0;border-left:10px solid transparent;border-right:10px solid transparent;border-bottom:17px solid}
+  /* modal */
+  .modal-overlay{position:fixed;inset:0;background:rgba(20,40,32,.55);display:none;align-items:center;justify-content:center;z-index:100;padding:18px}
+  .modal-overlay.open{display:flex}
+  .modal-card{background:#fff;border-radius:18px;max-width:420px;width:100%;padding:24px;position:relative}
+  .modal-card .m-shape{width:34px;height:34px;margin-bottom:10px}
+  .modal-card .m-shape.triangle{border-left-width:18px;border-right-width:18px;border-bottom-width:30px}
+  .modal-card .m-shape.diamond{width:26px;height:26px}
+  .modal-card h3{margin:0 0 2px;color:var(--teal);font-size:1.25rem}
+  .modal-card .m-date{color:var(--faint);font-size:.9rem;margin-bottom:10px}
+  .modal-card p{margin:0 0 10px}
+  .modal-card .m-row{font-size:.92rem;color:var(--muted);margin-bottom:6px}
+  .modal-card .m-row b{color:var(--teal)}
+  .modal-close{position:absolute;top:10px;right:14px;border:0;background:none;font-size:1.6rem;cursor:pointer;color:var(--faint)}
+  .pill-posted{background:#dcfce7;color:#166534}
+  .pill-planned{background:#fef3c7;color:#92400e}
+  .pill-break{background:#f1f5f9;color:#64748b}
+  /* bar chart */
+  .chart{display:flex;align-items:flex-end;gap:10px;height:150px;padding:10px 4px 0;border-bottom:2px solid var(--line)}
+  .chart .bar-col{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%}
+  .chart .bar-val{font-weight:800;color:var(--teal);font-size:.9rem}
+  .chart .bar{width:70%;max-width:44px;background:var(--teal);border-radius:6px 6px 0 0}
+  .chart .bar.posted{background:var(--gold)}
+  .chart-labels{display:flex;gap:10px}
+  .chart-labels span{flex:1;text-align:center;font-size:.78rem;color:var(--muted);padding-top:6px}
+  /* platform cards */
+  .plat-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  @media (max-width:640px){.plat-grid{grid-template-columns:1fr}}
+  .plat{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:16px}
+  .plat .p-dot{width:14px;height:14px;border-radius:50%;display:inline-block;vertical-align:middle;margin-right:8px}
+  .plat h3{margin:0 0 4px;font-size:1.05rem}
+  .plat p{margin:0;color:var(--muted);font-size:.93rem}
+  .plat .who{font-weight:800;color:var(--teal)}
+
 </style>
 </head>
 <body>
-<div class="site-head"><div class="bar"><a class="brand" href="../index.html"><span class="brand-logo logo-bg"></span> D.I.M. Internal Hub</a><button class="nav-toggle" type="button" aria-label="Open menu" onclick="toggleMenu(this)">&#9776;</button></div><div class="menu" id="siteMenu"><a href="../index.html">Home<span>Start here</span></a><a href="../workflow/">Workflow<span>How things work, step by step</span></a><a href="../catalog/">Master Catalog<span>Every product & service, with prices</span></a><a href="../orders/">Order Tracker<span>What you owe, to who, and is it done?</span></a><a href="../request-templates/">Request Templates<span>Quotes & replies to send customers</span></a><a href="../email-templates/">Email Templates<span>Ready-to-send emails</span></a><a href="../social/">Social Captions<span>Ready-to-post Instagram & TikTok captions</span></a><a href="../social-plan/" class="active">Social Media Plan<span>When we post, where, and who does what</span></a><a href="../checklist/">New Product Checklist<span>Adding a product? Don't miss a step</span></a><a href="../reader/">Request Reader<span>Paste a request, read it plainly</span></a><a href="../audit/">Website Audit<span>Check the store, page by page</span></a><a href="../resources/">Resources<span>Links, prices & checklists</span></a></div></div>
+<div class="site-head"><div class="bar"><a class="brand" href="../index.html"><span class="brand-logo logo-bg"></span> D.I.M. Internal Hub</a><button class="nav-toggle" type="button" aria-label="Open menu" onclick="toggleMenu(this)">&#9776;</button></div><div class="menu" id="siteMenu"><a href="../index.html">Home<span>Start here</span></a><a href="../workflow/">Workflow<span>How things work, step by step</span></a><a href="../catalog/">Master Catalog<span>Every product & service, with prices</span></a><a href="../orders/">Order Tracker<span>What you owe, to who, and is it done?</span></a><a href="../request-templates/">Request Templates<span>Quotes & replies to send customers</span></a><a href="../email-templates/">Email Templates<span>Ready-to-send emails</span></a><a href="../social/">Social Captions<span>Ready-to-post Instagram & TikTok captions</span></a><a href="../social-plan/" class="active">Social Media Plan<span>When we post, where, and who does what</span></a><a href="../social-plan/">Social Media Plan<span>When we post, where, and who does what</span></a><a href="../checklist/">New Product Checklist<span>Adding a product? Don't miss a step</span></a><a href="../reader/">Request Reader<span>Paste a request, read it plainly</span></a><a href="../audit/">Website Audit<span>Check the store, page by page</span></a><a href="../resources/">Resources<span>Links, prices & checklists</span></a></div></div>
 <div class="wrap">
 
 <header class="page">
   <p class="kicker">Growth</p>
   <h1>Social Media Plan</h1>
-  <p class="sub">One post a week. Muse drafts it, Dana approves it with one tap, Muse posts it. No writing, no figuring out what to say.</p>
+  <p class="sub">One post a week. Tap a day to see the post.</p>
 </header>
 
 <section>
-  <h2>How it works</h2>
-  <p class="sec-note">Three steps, every week. Dana only has to do step 2.</p>
-  <div class="flow">
-    <div class="step"><div class="num">1</div><div class="step-body"><b>Muse drafts it.</b><div class="small">Words + real product photos, staged nicely. Shown to Dana first.</div></div></div>
-    <div class="arrow">&darr;</div>
-    <div class="step"><div class="num">2</div><div class="step-body"><b>Dana says yes — or asks for changes.</b><div class="small">One tap to approve. Nothing ever goes up without her yes.</div></div></div>
-    <div class="arrow">&darr;</div>
-    <div class="step"><div class="num">3</div><div class="step-body"><b>Muse posts it.</b><div class="small">To the platforms below. Facebook photo posts are the one exception — Dana finishes those in Business Suite (see below).</div></div></div>
+  <div class="stats">
+    <div class="stat"><b>26</b><span>posts planned</span></div>
+    <div class="stat"><b>1</b><span>posted so far</span></div>
+    <div class="stat"><b>Dec 7</b><span>next post</span></div>
+  </div>
+
+  <div class="legend" id="legend"></div>
+
+  <div class="cal-nav">
+    <button type="button" onclick="moveMonth(-1)" aria-label="Previous month">&#8249;</button>
+    <h2 id="calTitle"></h2>
+    <button type="button" onclick="moveMonth(1)" aria-label="Next month">&#8250;</button>
+  </div>
+  <div class="cal-grid" id="calGrid"></div>
+  <p class="sec-note" style="margin-top:10px">Tap a colored day to see that post&rsquo;s details. Gray days are rest days — no post.</p>
+</section>
+
+<section>
+  <h2>Posts per month</h2>
+  <div class="chart" id="chart"></div>
+  <div class="chart-labels" id="chartLabels"></div>
+</section>
+
+<section>
+  <h2>Who does what</h2>
+  <p class="sec-note">Green dot = Muse does it all. Gold dot = needs Dana&rsquo;s help.</p>
+  <div class="plat-grid">
+    <div class="plat"><h3><span class="p-dot" style="background:#16a34a"></span>Instagram</h3><p><span class="who">Muse posts it all.</span> Photos, carousels, reels.</p></div>
+    <div class="plat"><h3><span class="p-dot" style="background:#16a34a"></span>Threads</h3><p><span class="who">Muse posts it all.</span> Short version.</p></div>
+    <div class="plat"><h3><span class="p-dot" style="background:#c9a227"></span>TikTok</h3><p><span class="who">Muse posts the video.</span> Dana signs in with Google.</p></div>
+    <div class="plat"><h3><span class="p-dot" style="background:#c9a227"></span>Nextdoor</h3><p><span class="who">Muse posts it.</span> Dana shares her signed-in tab (Apple).</p></div>
+    <div class="plat"><h3><span class="p-dot" style="background:#c9a227"></span>Facebook</h3><p><span class="who">Dana posts the photos in Business Suite.</span> Muse drafts the words. (Muse&rsquo;s browser can&rsquo;t attach photos to Facebook.)</p></div>
   </div>
 </section>
 
 <section>
-  <h2>The schedule — one post a week</h2>
-  <p class="sec-note">Every Monday morning Muse shows Dana the week&rsquo;s post. She approves, it goes up that day. Want it more or less often? Just say the word — once a week, twice a week, or a few times a month.</p>
-  <div class="card"><h3>Now: Christmas (until Dec 11)</h3>Christmas ordering closes Friday, Dec 11. Posts until then push the Christmas collection and the CYBER25 code (25% off).</div>
-  <div class="card"><h3>Dec 12 – 31: Thank-you &amp; holiday hours</h3>A short thank-you post, then quiet until the new year.</div>
-  <div class="card"><h3>Late January: Valentine&rsquo;s Day</h3>Gift guide post + Valentine&rsquo;s products.</div>
-  <div class="card"><h3>Late April: Teacher Appreciation + Mother&rsquo;s Day</h3>Two posts — one for teachers, one for moms.</div>
-  <div class="card"><h3>Early May: Graduation</h3>Graduation gift post.</div>
-  <div class="card"><h3>Late May: Father&rsquo;s Day</h3>Father&rsquo;s Day gift post.</div>
-  <div class="note-bar"><b>Between holidays:</b> new products, customer favorites, and behind-the-scenes posts — whatever is new that week.</div>
-</section>
-
-<section>
-  <h2>Who does what — platform by platform</h2>
-  <p class="sec-note">What Muse can do on its own, and what needs Dana.</p>
-  <div class="card"><h3>Instagram — Muse posts it all</h3>Muse posts photos, carousels and reels directly. Also covered by Business Suite.</div>
-  <div class="card"><h3>Threads — Muse posts it all</h3>Muse posts the short version directly. Also covered by Business Suite (desktop cross-post).</div>
-  <div class="card"><h3>TikTok — Muse posts the video</h3>Muse uploads the video in Dana&rsquo;s signed-in browser. Dana signs in with Google — she may need to help with sign-in sometimes.</div>
-  <div class="card"><h3>Nextdoor — Muse posts it</h3>Muse posts from Dana&rsquo;s signed-in browser tab. Dana signs in with Apple — she may need to share the tab sometimes.</div>
-  <div class="card"><h3>Facebook — Dana finishes it in Business Suite</h3>Muse drafts the words and stages the photos. But Muse&rsquo;s browser can&rsquo;t attach photos to Facebook (Facebook blocked every try on Nov 29) — so Dana posts the photos herself in Business Suite. That&rsquo;s the working route, and it also sends the post to Instagram at the same time.</div>
-</section>
-
-<section>
-  <h2>Business Suite — what it covers</h2>
-  <p class="sec-note">Free from Meta. This is the tool Dana already uses on her phone.</p>
-  <div class="card"><h3>It covers: Facebook, Instagram, Threads</h3>One post in Business Suite can go to Facebook + Instagram together. Threads can be added too — cross-posting to Threads only works on a computer, not the phone app. To add it: Business Suite on a computer &rarr; Settings &rarr; Accounts &rarr; Threads accounts &rarr; Add.</div>
-  <div class="card"><h3>WhatsApp is messages only</h3>Business Suite shows WhatsApp messages, but you can&rsquo;t post to WhatsApp from it.</div>
-  <div class="card"><h3>It does NOT cover TikTok or Nextdoor</h3>Those aren&rsquo;t Meta apps, so they need their own posting — Muse handles those from Dana&rsquo;s signed-in browser.</div>
-  <div class="note-bar"><b>Easy way:</b> when Dana posts a photo post from Business Suite, it goes to Facebook + Instagram together — one post, two places.</div>
+  <h2>Business Suite</h2>
+  <p class="sec-note">Free from Meta. Dana already uses it on her phone.</p>
+  <div class="plat-grid">
+    <div class="plat"><h3>Covers</h3><p>Facebook, Instagram, Threads. One post can go to Facebook + Instagram together. Threads cross-post works on a computer only.</p></div>
+    <div class="plat"><h3>Doesn&rsquo;t cover</h3><p>TikTok and Nextdoor — not Meta apps. WhatsApp is messages only, no posting.</p></div>
+  </div>
+  <div class="note-bar"><b>To add Threads:</b> Business Suite on a computer &rarr; Settings &rarr; Accounts &rarr; Threads accounts &rarr; Add.</div>
 </section>
 
 <section>
   <h2>The rules</h2>
-  <p class="sec-note">Short version of how every post works.</p>
   <div class="card">
     <ul>
-      <li>Real product photos only — never fake-looking ones.</li>
-      <li><b>FREESHIP never goes in a public post.</b> It&rsquo;s a private code only.</li>
+      <li>Real product photos only.</li>
+      <li><b>FREESHIP never goes in a public post.</b> Private code only.</li>
       <li>CYBER25 is public until Dana says to take it down.</li>
-      <li>No prices in captions — the link in bio does the selling. Discount codes are fine when there&rsquo;s a sale.</li>
-      <li>Every post gets Dana&rsquo;s yes first. Nothing goes up without it.</li>
+      <li>No prices in captions — the link in bio does the selling.</li>
+      <li>Every post gets Dana&rsquo;s yes first.</li>
       <li>We speak as &ldquo;we&rdquo;, never &ldquo;I&rdquo;.</li>
     </ul>
   </div>
@@ -226,6 +290,20 @@
 
 </div>
 
+<div class="modal-overlay" id="modalOverlay" onclick="if(event.target===this)closeModal()">
+  <div class="modal-card" role="dialog" aria-modal="true">
+    <button class="modal-close" type="button" onclick="closeModal()" aria-label="Close">&times;</button>
+    <span class="m-shape shape" id="mShape"></span>
+    <h3 id="mTitle"></h3>
+    <div class="m-date" id="mDate"></div>
+    <p id="mDetail"></p>
+    <div class="m-row"><b>Goes to:</b> <span id="mPlatforms"></span></div>
+    <div class="m-row"><b>Status:</b> <span id="mStatus"></span></div>
+    <div class="m-row"><b>Dana:</b> <span id="mDana"></span></div>
+  </div>
+</div>
+
+
 <script>
 function toggleMenu(btn){
   var m=document.getElementById('siteMenu');
@@ -233,180 +311,138 @@ function toggleMenu(btn){
   btn.setAttribute('aria-label', open?'Close menu':'Open menu');
   btn.innerHTML = open ? '&times;' : '&#9776;';
 }
-function copyTpl(btn, id){
-  var el=document.getElementById(id);
-  var text=el.innerText;
-  function done(){ btn.classList.add('done'); btn.textContent='Copied!'; setTimeout(function(){ btn.classList.remove('done'); btn.textContent='Copy template'; },1800); }
-  if(navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(text).then(done); }
-  else { var t=document.createElement('textarea'); t.value=text; document.body.appendChild(t); t.select(); try{document.execCommand('copy');}catch(e){} document.body.removeChild(t); done(); }
+var THEMES = {
+  christmas:{label:'Christmas', color:'#dc2626', shape:'circle'},
+  thanks:{label:'Thank-you', color:'#c9a227', shape:'square'},
+  holiday:{label:'Holiday', color:'#16a34a', shape:'triangle'},
+  newyear:{label:'New Year', color:'#0e4d42', shape:'diamond'},
+  behind:{label:'Behind the scenes', color:'#7c3aed', shape:'circle'},
+  qr:{label:'QR Gift', color:'#b45309', shape:'square'},
+  valentine:{label:"Valentine's", color:'#db2777', shape:'diamond'},
+  grabgo:{label:'Grab & Go', color:'#ea580c', shape:'square'},
+  newprod:{label:'New / favorite', color:'#2563eb', shape:'circle'},
+  teacher:{label:'Teacher', color:'#7c3aed', shape:'triangle'},
+  mom:{label:"Mother's Day", color:'#db2777', shape:'circle'},
+  grad:{label:'Graduation', color:'#0e4d42', shape:'square'},
+  dad:{label:"Father's Day", color:'#2563eb', shape:'diamond'},
+  summer:{label:'Summer', color:'#16a34a', shape:'circle'},
+  breakday:{label:'Rest day', color:'#94a3b8', shape:'square'}
+};
+var EVENTS = [
+  {d:'2026-11-29', t:'Christmas post', th:'christmas', s:'posted', det:'Christmas collection + CYBER25 (25% off). Order by Dec 11.', pl:'Facebook, Instagram, Threads, Nextdoor, TikTok', dana:'Done — posted Nov 29.'},
+  {d:'2026-12-07', t:'Christmas — last chance', th:'christmas', s:'planned', det:'Last chance to order for Christmas. Deadline Dec 11. CYBER25.', pl:'All 5 platforms', dana:'Approve the draft.'},
+  {d:'2026-12-14', t:'Thank-you + holiday hours', th:'thanks', s:'planned', det:'Thank-you to customers + holiday hours.', pl:'All 5 platforms', dana:'Approve the draft.'},
+  {d:'2026-12-21', t:'Happy holidays', th:'holiday', s:'planned', det:'Short holiday greeting. No selling.', pl:'All 5 platforms', dana:'Approve the draft.'},
+  {d:'2026-12-28', t:'Rest day — no post', th:'breakday', s:'break', det:'Holiday break. No post this week.', pl:'—', dana:'Nothing.'},
+  {d:'2027-01-04', t:'Happy New Year', th:'newyear', s:'planned', det:"We're back — fresh start for the new year.", pl:'All 5 platforms', dana:'Approve the draft.'},
+  {d:'2027-01-11', t:'Behind the scenes', th:'behind', s:'planned', det:'How a gift is made, start to finish.', pl:'All 5 platforms', dana:'Approve the draft.'},
+  {d:'2027-01-18', t:'QR Gift Experience', th:'qr', s:'planned', det:'A gift that talks — QR menu spotlight.', pl:'All 5 platforms', dana:'Approve the draft.'},
+  {d:'2027-01-25', t:"Valentine's teaser", th:'valentine', s:'planned', det:"Valentine's Day gift guide — coming soon.", pl:'All 5 platforms', dana:'Approve the draft.'},
+  {d:'2027-02-01', t:"Valentine's — last chance", th:'valentine', s:'planned', det:"Last chance to order for Valentine's Day (Feb 14).", pl:'All 5 platforms', dana:'Approve the draft.'},
+  {d:'2027-02-08', t:"Valentine's — final orders", th:'valentine', s:'planned', det:"Final Valentine's orders + Grab & Go picks.", pl:'All 5 platforms', dana:'Approve the draft.'},
+  {d:'2027-02-15', t:'Grab & Go', th:'grabgo', s:'planned', det:'Ready-made gifts, ready to go.', pl:'All 5 platforms', dana:'Approve the draft.'},
+  {d:'2027-02-22', t:'Customer favorite', th:'newprod', s:'planned', det:'A favorite product, up close.', pl:'All 5 platforms', dana:'Approve the draft.'},
+  {d:'2027-03-01', t:'Behind the scenes', th:'behind', s:'planned', det:'Making a tumbler, start to finish.', pl:'All 5 platforms', dana:'Approve the draft.'},
+  {d:'2027-03-08', t:'QR spotlight — the Vault', th:'qr', s:'planned', det:'QR Gift Experience — the Vault collections.', pl:'All 5 platforms', dana:'Approve the draft.'},
+  {d:'2027-03-15', t:'New product', th:'newprod', s:'planned', det:"What's new this month.", pl:'All 5 platforms', dana:'Approve the draft.'},
+  {d:'2027-03-22', t:'Customer favorite', th:'newprod', s:'planned', det:'A favorite, up close.', pl:'All 5 platforms', dana:'Approve the draft.'},
+  {d:'2027-03-29', t:'Gift Planning', th:'behind', s:'planned', det:'Let us plan it for you.', pl:'All 5 platforms', dana:'Approve the draft.'},
+  {d:'2027-04-05', t:'Teacher Appreciation teaser', th:'teacher', s:'planned', det:'Teacher Appreciation Week is coming.', pl:'All 5 platforms', dana:'Approve the draft.'},
+  {d:'2027-04-12', t:'Teacher Appreciation', th:'teacher', s:'planned', det:'Say thank you with something made just for them.', pl:'All 5 platforms', dana:'Approve the draft.'},
+  {d:'2027-04-19', t:"Mother's Day teaser", th:'mom', s:'planned', det:"Mother's Day gift guide.", pl:'All 5 platforms', dana:'Approve the draft.'},
+  {d:'2027-04-26', t:"Mother's Day — last chance", th:'mom', s:'planned', det:"Last chance to order for Mother's Day.", pl:'All 5 platforms', dana:'Approve the draft.'},
+  {d:'2027-05-03', t:'Graduation', th:'grad', s:'planned', det:'Graduation gifts — Class of 2027.', pl:'All 5 platforms', dana:'Approve the draft.'},
+  {d:'2027-05-10', t:"Graduation + Father's teaser", th:'grad', s:'planned', det:"Graduation last chance + Father's Day is coming.", pl:'All 5 platforms', dana:'Approve the draft.'},
+  {d:'2027-05-17', t:"Father's Day", th:'dad', s:'planned', det:"Father's Day gift guide.", pl:'All 5 platforms', dana:'Approve the draft.'},
+  {d:'2027-05-24', t:"Father's Day — last chance", th:'dad', s:'planned', det:"Last chance to order for Father's Day.", pl:'All 5 platforms', dana:'Approve the draft.'},
+  {d:'2027-05-31', t:'Summer gifts', th:'summer', s:'planned', det:'Summer gift ideas.', pl:'All 5 platforms', dana:'Approve the draft.'}
+];
+var BY_DATE = {};
+EVENTS.forEach(function(e){ BY_DATE[e.d] = e; });
+var MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+var MIN_M = new Date(2026, 10, 1), MAX_M = new Date(2027, 5, 1);
+var cur = new Date(2026, 11, 1);
+function shapeHTML(th, cls){
+  var t = THEMES[th];
+  var st = t.shape === 'triangle'
+    ? 'border-bottom-color:' + t.color
+    : 'background:' + t.color;
+  return '<span class="shape ' + t.shape + ' ' + (cls||'') + '" style="' + st + '"></span>';
 }
-function showTab(id, btn){
-  document.querySelectorAll('.tab-panel').forEach(function(p){ p.classList.remove('active'); });
-  document.querySelectorAll('.tab-btn').forEach(function(b){ b.classList.remove('active'); });
-  document.getElementById(id).classList.add('active');
-  btn.classList.add('active');
-  window.scrollTo({top:0, behavior:'smooth'});
+function renderLegend(){
+  var seen = {}, html = '';
+  EVENTS.forEach(function(e){ if(!seen[e.th]){ seen[e.th]=1; html += '<span>' + shapeHTML(e.th) + ' ' + THEMES[e.th].label + '</span>'; } });
+  document.getElementById('legend').innerHTML = html;
 }
-var activeCat='All';
-function filterCatalog(){
-  var q=(document.getElementById('catSearch').value||'').toLowerCase();
-  var sort=document.getElementById('catSort').value;
-  var cards=Array.prototype.slice.call(document.querySelectorAll('.prod'));
-  var shown=0;
-  cards.forEach(function(c){
-    var name=(c.getAttribute('data-name')||'').toLowerCase();
-    var cat=c.getAttribute('data-cat')||'';
-    var ok = (activeCat==='All'||cat===activeCat) && (!q || name.indexOf(q)>-1);
-    c.style.display = ok ? '' : 'none';
-    if(ok) shown++;
+function renderCal(){
+  var y = cur.getFullYear(), m = cur.getMonth();
+  document.getElementById('calTitle').textContent = MONTHS[m] + ' ' + y;
+  var first = new Date(y, m, 1).getDay();
+  var days = new Date(y, m+1, 0).getDate();
+  var today = new Date();
+  var html = '';
+  ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].forEach(function(d){ html += '<div class="cal-dow">' + d + '</div>'; });
+  for(var i=0;i<first;i++){ html += '<div class="cal-day empty"></div>'; }
+  for(var d=1; d<=days; d++){
+    var iso = y + '-' + String(m+1).padStart(2,'0') + '-' + String(d).padStart(2,'0');
+    var ev = BY_DATE[iso];
+    var cls = 'cal-day';
+    if(ev) cls += ' has-event';
+    if(today.getFullYear()===y && today.getMonth()===m && today.getDate()===d) cls += ' today';
+    html += '<div class="' + cls + '"' + (ev ? ' onclick="openModal(\'' + iso + '\')"' : '') + '>';
+    html += '<span class="dnum">' + d + '</span>';
+    if(ev){
+      html += shapeHTML(ev.th);
+      html += '<span class="elabel">' + ev.t + '</span>';
+      html += '<span class="estat">' + (ev.s==='posted' ? '✓ Posted' : ev.s==='break' ? 'Rest day' : 'Planned') + '</span>';
+    }
+    html += '</div>';
+  }
+  document.getElementById('calGrid').innerHTML = html;
+}
+function moveMonth(dir){
+  var n = new Date(cur.getFullYear(), cur.getMonth()+dir, 1);
+  if(n < MIN_M) n = MIN_M;
+  if(n > MAX_M) n = MAX_M;
+  cur = n;
+  renderCal();
+}
+function openModal(iso){
+  var ev = BY_DATE[iso];
+  if(!ev) return;
+  var t = THEMES[ev.th];
+  var sh = document.getElementById('mShape');
+  sh.className = 'm-shape shape ' + t.shape;
+  sh.style.cssText = t.shape === 'triangle' ? 'border-bottom-color:' + t.color : 'background:' + t.color;
+  document.getElementById('mTitle').textContent = ev.t;
+  var dt = new Date(iso + 'T12:00:00');
+  document.getElementById('mDate').textContent = dt.toLocaleDateString('en-US', {weekday:'long', month:'long', day:'numeric', year:'numeric'});
+  document.getElementById('mDetail').textContent = ev.det;
+  document.getElementById('mPlatforms').textContent = ev.pl;
+  var st = document.getElementById('mStatus');
+  st.textContent = ev.s==='posted' ? '✓ Posted' : ev.s==='break' ? 'Rest day' : 'Planned';
+  st.className = ev.s==='posted' ? 'pill pill-posted' : ev.s==='break' ? 'pill pill-break' : 'pill pill-planned';
+  document.getElementById('mDana').textContent = ev.dana;
+  document.getElementById('modalOverlay').classList.add('open');
+}
+function closeModal(){
+  document.getElementById('modalOverlay').classList.remove('open');
+}
+function renderChart(){
+  var months = [['Nov 26',1,1],['Dec 26',3,0],['Jan 27',4,0],['Feb 27',4,0],['Mar 27',5,0],['Apr 27',4,0],['May 27',5,0]];
+  var max = 5;
+  var html = '', labels = '';
+  months.forEach(function(mm){
+    var h = Math.round(mm[1]/max*100);
+    html += '<div class="bar-col"><div class="bar-val">' + mm[1] + '</div><div class="bar' + (mm[2] ? ' posted' : '') + '" style="height:' + h + '%"></div></div>';
+    labels += '<span>' + mm[0] + '</span>';
   });
-  // sort visible cards
-  var grid=document.getElementById('prodGrid');
-  var visible=cards.filter(function(c){ return c.style.display!=='none'; });
-  visible.sort(function(a,b){
-    if(sort==='price-asc') return parseFloat(a.getAttribute('data-price'))-parseFloat(b.getAttribute('data-price'));
-    if(sort==='price-desc') return parseFloat(b.getAttribute('data-price'))-parseFloat(a.getAttribute('data-price'));
-    return (a.getAttribute('data-name')||'').localeCompare(b.getAttribute('data-name')||'');
-  });
-  visible.forEach(function(c){ grid.appendChild(c); });
-  document.getElementById('catCount').textContent='Showing '+shown+' of '+cards.length+' products';
-  // services
-  var svcs=Array.prototype.slice.call(document.querySelectorAll('.svc'));
-  var sShown=0;
-  svcs.forEach(function(s){
-    var t=(s.getAttribute('data-name')||'').toLowerCase();
-    var ok = !q || t.indexOf(q)>-1;
-    s.style.display = ok ? '' : 'none';
-    if(ok) sShown++;
-  });
-  var svcCount=document.getElementById('svcCount');
-  if(svcCount) svcCount.textContent='Showing '+sShown+' of '+svcs.length+' services';
+  document.getElementById('chart').innerHTML = html;
+  document.getElementById('chartLabels').innerHTML = labels;
 }
-function setCat(cat, btn){
-  activeCat=cat;
-  document.querySelectorAll('.chip').forEach(function(c){ c.classList.remove('active'); });
-  btn.classList.add('active');
-  filterCatalog();
-}
-/* ---- order tracker (localStorage, this device) ---- */
-var ORD_KEY='dim_orders_v1';
-function ordLoad(){ try{ return JSON.parse(localStorage.getItem(ORD_KEY)||'[]'); }catch(e){ return []; } }
-function ordSave(list){ localStorage.setItem(ORD_KEY, JSON.stringify(list)); }
-function ordStatusList(){ return ['Received','Making','Ready','Delivered']; }
-function ordAdd(ev){
-  ev.preventDefault();
-  var name=document.getElementById('oName').value.trim();
-  var item=document.getElementById('oItem').value.trim();
-  if(!name||!item){ alert('Add the customer name and what they ordered.'); return; }
-  var list=ordLoad();
-  list.push({id:Date.now(), name:name, item:item,
-    total:document.getElementById('oTotal').value.trim(),
-    due:document.getElementById('oDue').value,
-    notes:document.getElementById('oNotes').value.trim(),
-    status:'Received', created:new Date().toISOString().slice(0,10)});
-  ordSave(list);
-  document.getElementById('ordForm').reset();
-  ordRender();
-}
-function ordAdvance(id){
-  var list=ordLoad();
-  var o=list.find(function(x){ return x.id===id; });
-  if(!o) return;
-  var flow=ordStatusList();
-  var i=flow.indexOf(o.status);
-  o.status = flow[Math.min(i+1, flow.length-1)];
-  ordSave(list); ordRender();
-}
-function ordSetStatus(id, st){
-  var list=ordLoad();
-  var o=list.find(function(x){ return x.id===id; });
-  if(!o) return;
-  o.status=st; ordSave(list); ordRender();
-}
-function ordDelete(id){
-  if(!confirm('Remove this order?')) return;
-  ordSave(ordLoad().filter(function(x){ return x.id!==id; }));
-  ordRender();
-}
-function ordClearDone(){
-  if(!confirm('Remove all Delivered orders?')) return;
-  ordSave(ordLoad().filter(function(x){ return x.status!=='Delivered'; }));
-  ordRender();
-}
-function ordExport(){
-  var list=ordLoad();
-  if(!list.length){ alert('No orders to export yet.'); return; }
-  var rows=[['Customer','Order','Total','Date needed','Status','Notes']];
-  list.forEach(function(o){ rows.push([o.name,o.item,o.total||'',o.due||'',o.status,o.notes||'']); });
-  var csv=rows.map(function(r){ return r.map(function(c){ return '"'+String(c).replace(/"/g,'""')+'"'; }).join(','); }).join('\n');
-  var a=document.createElement('a');
-  a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));
-  a.download='dim-orders.csv'; a.click();
-}
-function ordRender(){
-  var list=ordLoad();
-  var filter=(document.querySelector('input[name="ordFilter"]:checked')||{}).value || 'Active';
-  var wrap=document.getElementById('ordList');
-  if(!wrap) return;
-  list.sort(function(a,b){ return (a.due||'9999') < (b.due||'9999') ? -1 : 1; });
-  var active=list.filter(function(o){ return o.status!=='Delivered'; }).length;
-  document.getElementById('ordCount').textContent = active + ' active order' + (active===1?'':'s') + ' · ' + list.length + ' total';
-  var shown=list.filter(function(o){
-    if(filter==='All') return true;
-    if(filter==='Active') return o.status!=='Delivered';
-    return o.status===filter;
-  });
-  if(!shown.length){ wrap.innerHTML='<p class="sec-note">No orders here yet. Add your first order above.</p>'; return; }
-  wrap.innerHTML = shown.map(function(o){
-    var next = o.status==='Received' ? 'Start making it' : o.status==='Making' ? 'Mark ready' : o.status==='Ready' ? 'Mark delivered' : '';
-    var det = [o.item, o.total ? ('Total: '+o.total) : '', o.due ? ('Needed by: '+o.due) : '', o.notes].filter(Boolean).join(' · ');
-    return '<div class="ord-card"><div class="ord-top"><span class="ord-name">'+escHtml(o.name)+'</span>'
-      + '<span class="ord-status st-'+o.status+'">'+o.status+'</span></div>'
-      + '<div class="ord-detail">'+escHtml(det)+'</div>'
-      + '<div class="ord-actions">'
-      + (next ? '<button class="btn small" onclick="ordAdvance('+o.id+')">'+next+'</button>' : '')
-      + '<select onchange="ordSetStatus('+o.id+', this.value)" aria-label="Set status">'
-      + ordStatusList().map(function(s){ return '<option'+(s===o.status?' selected':'')+'>'+s+'</option>'; }).join('')
-      + '</select>'
-      + '<button class="btn small ghost" onclick="ordDelete('+o.id+')">Remove</button>'
-      + '</div></div>';
-  }).join('');
-}
-function escHtml(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
-/* ---- checklist (localStorage, this device) ---- */
-var CK_KEY='dim_checklist_v1';
-function ckToggle(el){
-  var items=Array.prototype.slice.call(document.querySelectorAll('.ck-item'));
-  var state=items.map(function(it){ return it.querySelector('input').checked; });
-  localStorage.setItem(CK_KEY, JSON.stringify(state));
-  el.classList.toggle('done', el.querySelector('input').checked);
-  ckCount();
-}
-function ckLoad(){
-  try{
-    var state=JSON.parse(localStorage.getItem(CK_KEY)||'[]');
-    var items=document.querySelectorAll('.ck-item');
-    items.forEach(function(it,i){
-      if(state[i]){ it.querySelector('input').checked=true; it.classList.add('done'); }
-    });
-  }catch(e){}
-  ckCount();
-}
-function ckCount(){
-  var items=document.querySelectorAll('.ck-item');
-  var done=0;
-  items.forEach(function(it){ if(it.querySelector('input').checked) done++; });
-  var el=document.getElementById('ckCount');
-  if(el) el.textContent = done + ' of ' + items.length + ' done';
-}
-function ckReset(){
-  if(!confirm('Uncheck everything and start over?')) return;
-  localStorage.removeItem(CK_KEY);
-  document.querySelectorAll('.ck-item').forEach(function(it){ it.querySelector('input').checked=false; it.classList.remove('done'); });
-  ckCount();
-}
-document.addEventListener('DOMContentLoaded', function(){ ordRender(); ckLoad(); });
+renderLegend();
+renderCal();
+renderChart();
 </script>
-
 </body>
 </html>
