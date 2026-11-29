@@ -214,6 +214,21 @@
   .plat h3{margin:0 0 4px;font-size:1.05rem}
   .plat p{margin:0;color:var(--muted);font-size:.93rem}
   .plat .who{font-weight:800;color:var(--teal)}
+  /* brand-color backgrounds (Who does what only) */
+  .plat-grid.platforms .plat{color:#fff;border:none}
+  .plat-grid.platforms .plat p{color:rgba(255,255,255,.88)}
+  .plat-grid.platforms .plat .who{color:#fff}
+  .plat-grid.platforms .p-dot{box-shadow:0 0 0 2px rgba(255,255,255,.9)}
+  .plat-ig{background:linear-gradient(45deg,#f09433,#e6683c,#dc2743,#cc2366,#bc1888)}
+  .plat-threads{background:#000;box-shadow:inset 0 0 0 1px rgba(255,255,255,.4)}
+  .plat-tiktok{background:#000;box-shadow:inset 0 4px 0 #25F4EE,inset 0 -4px 0 #FE2C55}
+  .plat-nextdoor{background:#008768}
+  .plat-fb{background:#1877F2}
+  .plat-yt{background:#FF0000}
+  .plat-wa{background:#25D366;color:#111}
+  .plat-wa p{color:rgba(0,0,0,.78)}
+  .plat-wa .who{color:#075E54}
+  .plat-wa .p-dot{box-shadow:0 0 0 2px rgba(255,255,255,.9)}
 
 </style>
 </head>
@@ -254,14 +269,14 @@
 <section>
   <h2>Who does what</h2>
   <p class="sec-note">Green dot = Muse does it all. Gold dot = needs Dana&rsquo;s help.</p>
-  <div class="plat-grid">
-    <div class="plat"><h3><span class="p-dot" style="background:#16a34a"></span>Instagram</h3><p><span class="who">Muse posts it all.</span> Photos, carousels, reels.</p></div>
-    <div class="plat"><h3><span class="p-dot" style="background:#16a34a"></span>Threads</h3><p><span class="who">Muse posts it all.</span> Short version.</p></div>
-    <div class="plat"><h3><span class="p-dot" style="background:#c9a227"></span>TikTok</h3><p><span class="who">Muse posts the video.</span> Dana signs in with Google.</p></div>
-    <div class="plat"><h3><span class="p-dot" style="background:#c9a227"></span>Nextdoor</h3><p><span class="who">Muse posts it.</span> Dana shares her signed-in tab (Apple).</p></div>
-    <div class="plat"><h3><span class="p-dot" style="background:#c9a227"></span>Facebook</h3><p><span class="who">Dana posts the photos in Business Suite.</span> Muse drafts the words. (Muse&rsquo;s browser can&rsquo;t attach photos to Facebook.)</p></div>
-    <div class="plat"><h3><span class="p-dot" style="background:#c9a227"></span>YouTube Shorts</h3><p><span class="who">Muse posts the video.</span> Dana&rsquo;s signed-in Chrome (Google). When the post is a video, it goes here too.</p></div>
-    <div class="plat"><h3><span class="p-dot" style="background:#c9a227"></span>WhatsApp Channel</h3><p><span class="who">Muse writes it. Dana posts it from her phone.</span> Short updates + photos. No chatting back.</p></div>
+  <div class="plat-grid platforms">
+    <div class="plat plat-ig"><h3><span class="p-dot" style="background:#16a34a"></span>Instagram</h3><p><span class="who">Muse posts it all.</span> Photos, carousels, reels.</p></div>
+    <div class="plat plat-threads"><h3><span class="p-dot" style="background:#16a34a"></span>Threads</h3><p><span class="who">Muse posts it all.</span> Short version.</p></div>
+    <div class="plat plat-tiktok"><h3><span class="p-dot" style="background:#c9a227"></span>TikTok</h3><p><span class="who">Muse posts the video.</span> Dana signs in with Google.</p></div>
+    <div class="plat plat-nextdoor"><h3><span class="p-dot" style="background:#c9a227"></span>Nextdoor</h3><p><span class="who">Muse posts it.</span> Dana shares her signed-in tab (Apple).</p></div>
+    <div class="plat plat-fb"><h3><span class="p-dot" style="background:#c9a227"></span>Facebook</h3><p><span class="who">Dana posts the photos in Business Suite.</span> Muse drafts the words. (Muse&rsquo;s browser can&rsquo;t attach photos to Facebook.)</p></div>
+    <div class="plat plat-yt"><h3><span class="p-dot" style="background:#c9a227"></span>YouTube Shorts</h3><p><span class="who">Muse posts the video.</span> Dana&rsquo;s signed-in Chrome (Google). When the post is a video, it goes here too.</p></div>
+    <div class="plat plat-wa"><h3><span class="p-dot" style="background:#c9a227"></span>WhatsApp Channel</h3><p><span class="who">Muse writes it. Dana posts it from her phone.</span> Short updates + photos. No chatting back.</p></div>
   </div>
 </section>
 
