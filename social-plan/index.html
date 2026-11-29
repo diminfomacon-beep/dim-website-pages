@@ -197,6 +197,7 @@
   .pill-posted{background:#dcfce7;color:#166534}
   .pill-planned{background:#fef3c7;color:#92400e}
   .pill-break{background:#f1f5f9;color:#64748b}
+  .pill-scheduled{background:#dbeafe;color:#1d4ed8}
   /* bar chart */
   .chart{display:flex;align-items:flex-end;gap:10px;height:150px;padding:10px 4px 0;border-bottom:2px solid var(--line)}
   .chart .bar-col{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%}
@@ -228,7 +229,7 @@
 
 <section>
   <div class="stats">
-    <div class="stat"><b>26</b><span>posts planned</span></div>
+    <div class="stat"><b>28</b><span>posts planned</span></div>
     <div class="stat"><b>1</b><span>posted so far</span></div>
     <div class="stat"><b>Dec 7</b><span>next post</span></div>
   </div>
@@ -333,7 +334,9 @@ var EVENTS = [
   {d:'2026-12-07', t:'Christmas — last chance', th:'christmas', s:'planned', det:'Last chance to order for Christmas. Deadline Dec 11. CYBER25.', pl:'All 5 platforms', dana:'Approve the draft.'},
   {d:'2026-12-14', t:'Thank-you + holiday hours', th:'thanks', s:'planned', det:'Thank-you to customers + holiday hours.', pl:'All 5 platforms', dana:'Approve the draft.'},
   {d:'2026-12-21', t:'Happy holidays', th:'holiday', s:'planned', det:'Short holiday greeting. No selling.', pl:'All 5 platforms', dana:'Approve the draft.'},
+  {d:'2026-12-25', t:'Merry Christmas', th:'christmas', s:'scheduled', det:'Merry Christmas from D.I.M. Bright Ideas. Simple greeting — no selling.', pl:'Instagram, Threads (auto) + Facebook (Business Suite)', dana:'Scheduled — goes out automatically.'},
   {d:'2026-12-28', t:'Rest day — no post', th:'breakday', s:'break', det:'Holiday break. No post this week.', pl:'—', dana:'Nothing.'},
+  {d:'2027-01-01', t:'Happy New Year', th:'newyear', s:'scheduled', det:'Happy New Year from D.I.M. Bright Ideas. Simple greeting — no selling.', pl:'Instagram, Threads (auto) + Facebook (Business Suite)', dana:'Scheduled — goes out automatically.'},
   {d:'2027-01-04', t:'Happy New Year', th:'newyear', s:'planned', det:"We're back — fresh start for the new year.", pl:'All 5 platforms', dana:'Approve the draft.'},
   {d:'2027-01-11', t:'Behind the scenes', th:'behind', s:'planned', det:'How a gift is made, start to finish.', pl:'All 5 platforms', dana:'Approve the draft.'},
   {d:'2027-01-18', t:'QR Gift Experience', th:'qr', s:'planned', det:'A gift that talks — QR menu spotlight.', pl:'All 5 platforms', dana:'Approve the draft.'},
@@ -394,7 +397,7 @@ function renderCal(){
     if(ev){
       html += shapeHTML(ev.th);
       html += '<span class="elabel">' + ev.t + '</span>';
-      html += '<span class="estat">' + (ev.s==='posted' ? '✓ Posted' : ev.s==='break' ? 'Rest day' : 'Planned') + '</span>';
+      html += '<span class="estat">' + (ev.s==='posted' ? '✓ Posted' : ev.s==='break' ? 'Rest day' : ev.s==='scheduled' ? '⏰ Scheduled' : 'Planned') + '</span>';
     }
     html += '</div>';
   }
@@ -420,8 +423,8 @@ function openModal(iso){
   document.getElementById('mDetail').textContent = ev.det;
   document.getElementById('mPlatforms').textContent = ev.pl;
   var st = document.getElementById('mStatus');
-  st.textContent = ev.s==='posted' ? '✓ Posted' : ev.s==='break' ? 'Rest day' : 'Planned';
-  st.className = ev.s==='posted' ? 'pill pill-posted' : ev.s==='break' ? 'pill pill-break' : 'pill pill-planned';
+  st.textContent = ev.s==='posted' ? '✓ Posted' : ev.s==='break' ? 'Rest day' : ev.s==='scheduled' ? '⏰ Scheduled' : 'Planned';
+  st.className = ev.s==='posted' ? 'pill pill-posted' : ev.s==='break' ? 'pill pill-break' : ev.s==='scheduled' ? 'pill pill-scheduled' : 'pill pill-planned';
   document.getElementById('mDana').textContent = ev.dana;
   document.getElementById('modalOverlay').classList.add('open');
 }
@@ -429,7 +432,7 @@ function closeModal(){
   document.getElementById('modalOverlay').classList.remove('open');
 }
 function renderChart(){
-  var months = [['Nov 26',1,1],['Dec 26',3,0],['Jan 27',4,0],['Feb 27',4,0],['Mar 27',5,0],['Apr 27',4,0],['May 27',5,0]];
+  var months = [['Nov 26',1,1],['Dec 26',4,0],['Jan 27',5,0],['Feb 27',4,0],['Mar 27',5,0],['Apr 27',4,0],['May 27',5,0]];
   var max = 5;
   var html = '', labels = '';
   months.forEach(function(mm){
