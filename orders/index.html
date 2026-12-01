@@ -152,10 +152,28 @@
   .ck-item.done{opacity:.6}
   .ck-item.done b{text-decoration:line-through}
   footer{border-top:1px solid var(--line);padding-top:16px;color:var(--faint);font-size:.88rem;text-align:center;margin-top:30px}
+
+  /* gift idea cards (shared with Gift Ideas page) */
+  .cg-card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:18px 20px;margin-bottom:14px}
+  .cg-top{display:flex;align-items:flex-start;gap:12px}
+  .cg-num{flex:0 0 30px;height:30px;border-radius:50%;background:var(--gold);color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center;font-size:1rem;margin-top:2px}
+  .cg-title{font-weight:800;color:var(--teal);font-size:1.1rem}
+  .cg-prod{color:var(--muted);font-size:.92rem}
+  .cg-badge{margin-left:auto;font-size:.78rem;font-weight:800;border-radius:999px;padding:4px 10px;background:var(--teal-soft);color:var(--teal);white-space:nowrap}
+  .cg-badge.cg-fits{background:#dcfce7;color:#166534}
+  .cg-badge.cg-over{background:var(--amber-bg);color:var(--amber)}
+  .cg-why{color:var(--ink);margin:10px 0 8px}
+  .cg-row{color:var(--muted);font-size:.95rem;margin-bottom:6px}
+  .cg-row b{color:var(--teal)}
+  .cg-total{font-size:.95rem;margin:6px 0}
+  .cg-note{color:var(--muted);font-size:.9rem;margin-bottom:4px}
+  .cg-say{background:var(--teal-soft);border-radius:12px;padding:12px 14px;font-size:.95rem;margin:10px 0}
+  .cg-say b{color:var(--teal)}
+  .cg-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
 </style>
 </head>
 <body>
-<div class="site-head"><div class="bar"><a class="brand" href="../index.html"><span class="brand-logo logo-bg"></span> D.I.M. Internal Hub</a><button class="nav-toggle" type="button" aria-label="Open menu" onclick="toggleMenu(this)">&#9776;</button></div><div class="menu" id="siteMenu"><a href="../index.html">Home<span>Start here</span></a><a href="../workflow/">Workflow<span>How things work, step by step</span></a><a href="../catalog/">Master Catalog<span>Every product & service, with prices</span></a><a href="../orders/" class="active">Order Tracker<span>What you owe, to who, and is it done?</span></a><a href="../request-templates/">Request Templates<span>Quotes & replies to send customers</span></a><a href="../email-templates/">Email Templates<span>Ready-to-send emails</span></a><a href="../social/">Social Captions<span>Ready-to-post Instagram & TikTok captions</span></a><a href="../social-plan/">Social Media Plan<span>When we post, where, and who does what</span></a><a href="../checklist/">New Product Checklist<span>Adding a product? Don't miss a step</span></a><a href="../reader/">Request Reader<span>Paste a request, read it plainly</span></a><a href="../audit/">Website Audit<span>Check the store, page by page</span></a><a href="../resources/">Resources<span>Links, prices & checklists</span></a></div></div>
+<div class="site-head"><div class="bar"><a class="brand" href="../index.html"><span class="brand-logo logo-bg"></span> D.I.M. Internal Hub</a><button class="nav-toggle" type="button" aria-label="Open menu" onclick="toggleMenu(this)">&#9776;</button></div><div class="menu" id="siteMenu"><a href="../index.html">Home<span>Start here</span></a><a href="../workflow/">Workflow<span>How things work, step by step</span></a><a href="../catalog/">Master Catalog<span>Every product & service, with prices</span></a><a href="../orders/" class="active">Order Tracker<span>What you owe, to who, and is it done?</span></a><a href="../request-templates/">Request Templates<span>Quotes & replies to send customers</span></a><a href="../email-templates/">Email Templates<span>Ready-to-send emails</span></a><a href="../social/">Social Captions<span>Ready-to-post Instagram & TikTok captions</span></a><a href="../social-plan/">Social Media Plan<span>When we post, where, and who does what</span></a><a href="../checklist/">New Product Checklist<span>Adding a product? Don't miss a step</span></a><a href="../reader/">Request Reader<span>Paste a request, read it plainly</span></a><a href="../concepts/">Gift Ideas<span>Gift ideas from a request</span></a><a href="../audit/">Website Audit<span>Check the store, page by page</span></a><a href="../resources/">Resources<span>Links, prices & checklists</span></a></div></div>
 <div class="wrap">
 
 <header class="page">
@@ -163,6 +181,27 @@
   <h1>Order Tracker</h1>
   <p class="sub">What you owe, to who, and is it done? Saved on this device. Use Export to back it up.</p>
 </header>
+<section>
+  <div class="card">
+    <h3>Gift intake — ask, type, get ideas</h3>
+    <p class="sec-note">For a gift planning session in person or on the phone. Ask the questions, type what they say, and tap the button — you get 3&ndash;5 ideas to show them, with prices. Pick one and it fills the order below.</p>
+    <div class="ord-form">
+      <div><label for="inCustomer">Your name (the customer)</label><input id="inCustomer" placeholder="e.g. Maria"></div>
+      <div><label for="inRecipient">Who is it for?</label><input id="inRecipient" placeholder="e.g. Sophia"></div>
+      <div><label for="inRelation">How are they related?</label><input id="inRelation" placeholder="e.g. daughter, teacher, friend"></div>
+      <div><label for="inOccasion">What's the occasion?</label><input id="inOccasion" placeholder="e.g. Birthday"></div>
+      <div><label for="inBudget">About how much?</label><input id="inBudget" inputmode="decimal" placeholder="e.g. $30"></div>
+      <div><label for="inDue">When do they need it?</label><input id="inDue" type="date"></div>
+      <div class="full"><label for="inLikes">What do they like?</label><input id="inLikes" placeholder="e.g. drawing, dance, coffee"></div>
+      <div><label for="inColors">Favorite colors?</label><input id="inColors" placeholder="e.g. pink and purple"></div>
+      <div><label for="inWords">Words for the gift?</label><input id="inWords" placeholder="e.g. a name, date, quote, or memory"></div>
+      <div class="full"><label for="inExtra">Anything else?</label><input id="inExtra" placeholder="e.g. their favorite memory, an inside joke"></div>
+    </div>
+    <div class="btn-row"><button class="btn" type="button" onclick="inMakeIdeas()">Make gift ideas</button></div>
+    <p class="count" id="inMsg"></p>
+    <div id="inList"></div>
+  </div>
+</section>
 <section>
   <div class="card">
     <h3>Add an order</h3>
@@ -379,6 +418,47 @@ function ckReset(){
   ckCount();
 }
 document.addEventListener('DOMContentLoaded', function(){ ordRender(); ckLoad(); });
+</script>
+
+<script src="../concepts.js"></script>
+<script>
+/* ---- gift intake: interview answers -> concepts -> fill the order form ---- */
+function inMakeIdeas(){
+  var v = function(id){ var el = document.getElementById(id); return el ? el.value.trim() : ''; };
+  var budget = dimParseBudget(v('inBudget'));
+  var ans = {
+    form: 'Gift Planning', corporate: false,
+    customerName: v('inCustomer'), recipientName: v('inRecipient'),
+    recipientRelationship: v('inRelation'), occasion: v('inOccasion'),
+    budget: budget, budgetText: v('inBudget'),
+    favoriteColors: v('inColors'), hobbies: v('inLikes'),
+    favoriteQuote: v('inWords'), favoriteMemory: v('inExtra'),
+    deliveryDate: v('inDue'), threeWords: '', favoriteQuoteSaying: v('inWords'),
+    heartfeltWish: '', insideJoke: '', feelings: '', whatMakesSmile: '',
+    productPrefs: '', giftStyles: '', wantsQr: '', namesToInclude: '',
+    companyName: '', quantity: null, packageName: '', message: v('inExtra'), extraNotes: ''
+  };
+  ans._text = [ans.recipientName, ans.recipientRelationship, ans.occasion, ans.hobbies,
+    ans.favoriteColors, ans.favoriteQuote, ans.favoriteMemory, ans.message].join(' ').toLowerCase();
+  var list = dimBuildConcepts(ans);
+  dimCurrentAns = ans;
+  dimCurrentList = list;
+  dimRenderConcepts(list, document.getElementById('inList'), { useButton: true });
+  document.getElementById('inMsg').textContent = list.length + ' ideas ready' + (budget ? ' — budget about $' + budget : '') + '. Tap “Use this one” on the idea they pick.';
+  document.getElementById('inList').scrollIntoView({ behavior:'smooth', block:'start' });
+}
+function dimUseConcept(i){
+  var c = dimCurrentList[i];
+  var ans = dimCurrentAns || {};
+  if (!c) return;
+  document.getElementById('oName').value = ans.customerName || '';
+  document.getElementById('oItem').value = c.product + ' — ' + c.title;
+  document.getElementById('oTotal').value = dimPriceRange(c.lo, c.hi);
+  document.getElementById('oDue').value = ans.deliveryDate || '';
+  document.getElementById('oNotes').value = 'Idea: ' + c.title + '. Design: ' + c.design + ' Words: ' + c.wording;
+  document.getElementById('ordForm').scrollIntoView({ behavior:'smooth', block:'start' });
+  document.getElementById('oName').focus();
+}
 </script>
 
 </body>
