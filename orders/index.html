@@ -189,10 +189,12 @@
       <div><label for="inCustomer">Your name (the customer)</label><input id="inCustomer" placeholder="e.g. Maria"></div>
       <div><label for="inRecipient">Who is it for?</label><input id="inRecipient" placeholder="e.g. Sophia"></div>
       <div><label for="inRelation">How are they related?</label><input id="inRelation" placeholder="e.g. daughter, teacher, friend"></div>
+      <div><label for="inAge">How old are they?</label><input id="inAge" placeholder="e.g. 7"></div>
       <div><label for="inOccasion">What's the occasion?</label><input id="inOccasion" placeholder="e.g. Birthday"></div>
       <div><label for="inBudget">About how much?</label><input id="inBudget" inputmode="decimal" placeholder="e.g. $30"></div>
       <div><label for="inDue">When do they need it?</label><input id="inDue" type="date"></div>
       <div class="full"><label for="inLikes">What do they like?</label><input id="inLikes" placeholder="e.g. drawing, dance, coffee"></div>
+      <div><label for="inThreeWords">Describe them in 3 words</label><input id="inThreeWords" placeholder="e.g. funny, brave, kind"></div>
       <div><label for="inColors">Favorite colors?</label><input id="inColors" placeholder="e.g. pink and purple"></div>
       <div><label for="inWords">Words for the gift?</label><input id="inWords" placeholder="e.g. a name, date, quote, or memory"></div>
       <div class="full"><label for="inExtra">Anything else?</label><input id="inExtra" placeholder="e.g. their favorite memory, an inside joke"></div>
@@ -429,17 +431,17 @@ function inMakeIdeas(){
   var ans = {
     form: 'Gift Planning', corporate: false,
     customerName: v('inCustomer'), recipientName: v('inRecipient'),
-    recipientRelationship: v('inRelation'), occasion: v('inOccasion'),
+    recipientRelationship: v('inRelation'), recipientAgeRange: v('inAge'), occasion: v('inOccasion'),
     budget: budget, budgetText: v('inBudget'),
     favoriteColors: v('inColors'), hobbies: v('inLikes'),
     favoriteQuote: v('inWords'), favoriteMemory: v('inExtra'),
-    deliveryDate: v('inDue'), threeWords: '', favoriteQuoteSaying: v('inWords'),
+    deliveryDate: v('inDue'), threeWords: v('inThreeWords'), favoriteQuoteSaying: v('inWords'),
     heartfeltWish: '', insideJoke: '', feelings: '', whatMakesSmile: '',
     productPrefs: '', giftStyles: '', wantsQr: '', namesToInclude: '',
     companyName: '', quantity: null, packageName: '', message: v('inExtra'), extraNotes: ''
   };
-  ans._text = [ans.recipientName, ans.recipientRelationship, ans.occasion, ans.hobbies,
-    ans.favoriteColors, ans.favoriteQuote, ans.favoriteMemory, ans.message].join(' ').toLowerCase();
+  ans._text = [ans.recipientName, ans.recipientRelationship, ans.recipientAgeRange, ans.occasion, ans.hobbies,
+    ans.favoriteColors, ans.favoriteQuote, ans.favoriteMemory, ans.threeWords, ans.message].join(' ').toLowerCase();
   var list = dimBuildConcepts(ans);
   dimCurrentAns = ans;
   dimCurrentList = list;
