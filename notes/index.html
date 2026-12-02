@@ -412,8 +412,11 @@ function noteCancelEdit(){
   document.getElementById('nSaveBtn').textContent='Save note';
   document.getElementById('nCancelBtn').style.display='none';
 }
-function noteDelete(id){
-  if(!confirm('Delete this note?')) return;
+function noteDelete(id, btn){
+  if(!btn || btn.getAttribute('data-armed')!=='1'){
+    if(btn){ btn.setAttribute('data-armed','1'); btn.textContent='Tap again to delete'; setTimeout(noteRender, 4000); }
+    return;
+  }
   noteSaveList(noteLoad().filter(function(x){ return x.id!==id; }));
   if(noteEditId===id) noteCancelEdit();
   noteRender();
@@ -433,7 +436,7 @@ function noteRender(){
       + '<span class="note-date">'+noteDate(n.updated||n.created)+'</span></div>'
       + (n.body ? '<div class="note-body">'+escHtml(n.body)+'</div>' : '')
       + '<div class="ord-actions"><button class="btn small" onclick="noteEdit('+n.id+')">Edit</button>'
-      + '<button class="btn small ghost" onclick="noteDelete('+n.id+')">Delete</button></div></div>';
+      + '<button class="btn small ghost" onclick="noteDelete('+n.id+', this)">Delete</button></div></div>';
   }).join('');
 }
 document.addEventListener('DOMContentLoaded', function(){ ordRender(); ckLoad(); noteRender(); });
