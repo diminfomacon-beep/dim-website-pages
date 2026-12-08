@@ -602,14 +602,18 @@ edBody.addEventListener('click', (e) => {
 
 /* Insert HTML at the caret. Uses execCommand (works in every mobile
    browser) with a plain append fallback, so it never depends on Range
-   methods — the in-app browser's Selection ranges lack them. */
+   methods — the in-app browser's Selection ranges lack them.
+   The fallback only fires if the element count did NOT grow, so a
+   successful insert never gets duplicated. */
 function insertHTMLAtCaret(html) {
   edBody.focus();
+  const tag = html.includes('<table') ? 'table'
+            : html.includes('checklist') ? 'ul.checklist' : null;
+  const before = tag ? edBody.querySelectorAll(tag).length : 0;
   let done = false;
   try { done = document.execCommand('insertHTML', false, html); } catch (e) { done = false; }
-  if (!done || !edBody.innerHTML.includes(html.slice(0, 20))) {
-    edBody.insertAdjacentHTML('beforeend', html);
-  }
+  const grew = tag ? edBody.querySelectorAll(tag).length > before : done;
+  if (!grew) edBody.insertAdjacentHTML('beforeend', html);
   saveCurrent();
 }
 
@@ -737,9 +741,10 @@ imgFile.addEventListener('change', () => {
 });
 function insertImage(dataUrl) {
   edBody.focus();
+  const before = edBody.querySelectorAll('img').length;
   let done = false;
   try { done = document.execCommand('insertImage', false, dataUrl); } catch (e) { done = false; }
-  if (!done) {
+  if (edBody.querySelectorAll('img').length === before) {
     const el = document.createElement('img');
     el.src = dataUrl;
     edBody.appendChild(el);
@@ -790,9 +795,10 @@ function insertTextAtCursor(text) {
   const current = edBody.textContent || '';
   if (current && !/\s$/.test(current) && !/^\s/.test(text)) text = ' ' + text;
   edBody.focus();
+  const before = edBody.textContent.length;
   let done = false;
   try { done = document.execCommand('insertText', false, text); } catch (e) { done = false; }
-  if (!done) edBody.appendChild(document.createTextNode(text));
+  if (edBody.textContent.length === before) edBody.appendChild(document.createTextNode(text));
   saveCurrent();
 }
 
@@ -1113,8 +1119,8 @@ initFirebase();
   window.addEventListener('error', function(e){ log('ERR: ' + e.message + ' @' + (e.filename||'') + ':' + (e.lineno||'')); });
   function state(){
     var hasUL = !!document.querySelector('#edBody ul.checklist');
-    var hasTable = !!document.querySelector('#edBody table');
-    return 'hasUL=' + hasUL + ' hasTable=' + hasTable;
+    var tables = document.querySelectorAll('#edBody table').length;
+    return 'hasUL=' + hasUL + ' tables=' + tables;
   }
   ['tCheck','tTable'].forEach(function(id){
     var el = document.getElementById(id);
