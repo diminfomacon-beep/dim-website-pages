@@ -1009,6 +1009,8 @@ function initFirebase() {
     if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
     auth = firebase.auth();
     db = firebase.firestore();
+    /* Stay signed in on this device until Dana chooses to sign out. */
+    auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL).catch(() => {});
     /* If the Google sign-in trip failed, say WHY instead of staying silent. */
     auth.getRedirectResult().catch((e) => {
       setStatus('Sign-in didn\'t work: ' + friendlyAuthError(e));
