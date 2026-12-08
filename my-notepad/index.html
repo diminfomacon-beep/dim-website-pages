@@ -583,6 +583,36 @@ edBody.addEventListener('click', (e) => {
   }
 });
 
+/* Keep the cursor position when you tap a toolbar button.
+   (Tapping a button normally moves focus away from the note and the
+   cursor is lost, so List/Table/Photo did nothing.) */
+let savedRange = null;
+function saveSelection() {
+  const sel = window.getSelection();
+  if (sel.rangeCount) {
+    const r = sel.getRangeAt(0);
+    if (edBody.contains(r.startContainer)) savedRange = r.cloneRange();
+  }
+}
+edBody.addEventListener('keyup', saveSelection);
+edBody.addEventListener('mouseup', saveSelection);
+edBody.addEventListener('input', saveSelection);
+function getEditRange() {
+  const sel = window.getSelection();
+  if (sel.rangeCount) {
+    const r = sel.getRangeAt(0);
+    if (edBody.contains(r.startContainer)) return r;
+  }
+  if (savedRange) return savedRange;
+  const r = document.createRange();
+  r.selectNodeContents(edBody);
+  r.collapse(false);
+  return r;
+}
+document.getElementById('toolbar').addEventListener('mousedown', (e) => {
+  if (e.target.closest('button')) e.preventDefault();
+});
+
 /* ---------- Toolbar ---------- */
 function exec(cmd) { document.execCommand(cmd, false, null); edBody.focus(); }
 document.getElementById('tBold').onclick = () => exec('bold');
@@ -591,14 +621,13 @@ document.getElementById('tItalic').onclick = () => exec('italic');
 document.getElementById('tCheck').onclick = () => {
   edBody.focus();
   const sel = window.getSelection();
-  if (!sel.rangeCount) return;
   const ul = document.createElement('ul');
   ul.className = 'checklist';
   const li = document.createElement('li');
   li.setAttribute('data-checked', 'false');
   li.innerHTML = '&nbsp;';
   ul.appendChild(li);
-  const range = sel.getRangeAt(0);
+  const range = getEditRange();
   range.deleteFromDocument();
   range.insertNode(ul);
   const r = document.createRange();
@@ -616,8 +645,7 @@ document.getElementById('tTable').onclick = () => {
   html += '<tr><td>&nbsp;</td><td>&nbsp;</td></tr>';
   table.innerHTML = html;
   const sel = window.getSelection();
-  if (!sel.rangeCount) return;
-  const range = sel.getRangeAt(0);
+  const range = getEditRange();
   range.deleteFromDocument();
   range.insertNode(table);
   const first = table.querySelector('td, th');
@@ -687,14 +715,13 @@ function insertImage(dataUrl) {
   edBody.focus();
   const el = document.createElement('img');
   el.src = dataUrl;
+  const range = getEditRange();
+  range.deleteFromDocument();
+  range.insertNode(el);
   const sel = window.getSelection();
-  if (sel.rangeCount) {
-    const range = sel.getRangeAt(0);
-    range.deleteFromDocument();
-    range.insertNode(el);
-  } else {
-    edBody.appendChild(el);
-  }
+  const r = document.createRange();
+  r.setStartAfter(el); r.collapse(true);
+  sel.removeAllRanges(); sel.addRange(r);
   saveCurrent();
 }
 
@@ -740,12 +767,11 @@ micBtn.onclick = () => {
 function insertTextAtCursor(text) {
   const current = edBody.textContent || '';
   if (current && !/\s$/.test(current) && !/^\s/.test(text)) text = ' ' + text;
-  const sel = window.getSelection();
-  if (!sel.rangeCount) { edBody.appendChild(document.createTextNode(text)); saveCurrent(); return; }
-  const range = sel.getRangeAt(0);
+  const range = getEditRange();
   range.deleteFromDocument();
   range.insertNode(document.createTextNode(text));
   range.collapse(false);
+  const sel = window.getSelection();
   sel.removeAllRanges(); sel.addRange(range);
   saveCurrent();
 }
