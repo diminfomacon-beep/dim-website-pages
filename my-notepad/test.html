@@ -600,35 +600,18 @@ edBody.addEventListener('click', (e) => {
   }
 });
 
-/* Keep the cursor position when you tap a toolbar button.
-   (Tapping a button normally moves focus away from the note and the
-   cursor is lost, so List/Table/Photo did nothing.) */
-let savedRange = null;
-function saveSelection() {
-  const sel = window.getSelection();
-  if (sel.rangeCount) {
-    const r = sel.getRangeAt(0);
-    if (edBody.contains(r.startContainer)) savedRange = r.cloneRange();
+/* Insert HTML at the caret. Uses execCommand (works in every mobile
+   browser) with a plain append fallback, so it never depends on Range
+   methods — the in-app browser's Selection ranges lack them. */
+function insertHTMLAtCaret(html) {
+  edBody.focus();
+  let done = false;
+  try { done = document.execCommand('insertHTML', false, html); } catch (e) { done = false; }
+  if (!done || !edBody.innerHTML.includes(html.slice(0, 20))) {
+    edBody.insertAdjacentHTML('beforeend', html);
   }
+  saveCurrent();
 }
-edBody.addEventListener('keyup', saveSelection);
-edBody.addEventListener('mouseup', saveSelection);
-edBody.addEventListener('input', saveSelection);
-function getEditRange() {
-  const sel = window.getSelection();
-  if (sel.rangeCount) {
-    const r = sel.getRangeAt(0);
-    if (edBody.contains(r.startContainer)) return r;
-  }
-  if (savedRange) return savedRange;
-  const r = document.createRange();
-  r.selectNodeContents(edBody);
-  r.collapse(false);
-  return r;
-}
-document.getElementById('toolbar').addEventListener('mousedown', (e) => {
-  if (e.target.closest('button')) e.preventDefault();
-});
 
 /* ---------- Toolbar ---------- */
 function exec(cmd) { document.execCommand(cmd, false, null); edBody.focus(); }
@@ -681,47 +664,21 @@ function toggleFmt(mode, btn) {
   document.getElementById('tHighlight').classList.toggle('on', mode === 'hilite');
   document.getElementById('tTextColor').classList.toggle('on', mode === 'fore');
 }
+/* Keep the tap from stealing focus out of the note, so the toolbar
+   commands act on the text you were just typing in. */
+document.getElementById('toolbar').addEventListener('mousedown', (e) => {
+  if (e.target.closest('button')) e.preventDefault();
+});
 document.getElementById('tHighlight').onclick = (e) => toggleFmt('hilite', e.currentTarget);
 document.getElementById('tTextColor').onclick = (e) => toggleFmt('fore', e.currentTarget);
 fmtPalette.addEventListener('mousedown', (e) => { if (e.target.closest('button')) e.preventDefault(); });
 
 document.getElementById('tCheck').onclick = () => {
-  edBody.focus();
-  const sel = window.getSelection();
-  const ul = document.createElement('ul');
-  ul.className = 'checklist';
-  const li = document.createElement('li');
-  li.setAttribute('data-checked', 'false');
-  li.innerHTML = '&nbsp;';
-  ul.appendChild(li);
-  const range = getEditRange();
-  range.deleteFromDocument();
-  range.insertNode(ul);
-  const r = document.createRange();
-  r.selectNodeContents(li);
-  r.collapse(false);
-  sel.removeAllRanges(); sel.addRange(r);
-  saveCurrent();
+  insertHTMLAtCaret('<ul class="checklist"><li data-checked="false">&nbsp;</li></ul>');
 };
 
 document.getElementById('tTable').onclick = () => {
-  edBody.focus();
-  const table = document.createElement('table');
-  let html = '<tr><th>&nbsp;</th><th>&nbsp;</th></tr>';
-  html += '<tr><td>&nbsp;</td><td>&nbsp;</td></tr>';
-  html += '<tr><td>&nbsp;</td><td>&nbsp;</td></tr>';
-  table.innerHTML = html;
-  const sel = window.getSelection();
-  const range = getEditRange();
-  range.deleteFromDocument();
-  range.insertNode(table);
-  const first = table.querySelector('td, th');
-  if (first) {
-    const r = document.createRange();
-    r.selectNodeContents(first); r.collapse(true);
-    sel.removeAllRanges(); sel.addRange(r);
-  }
-  saveCurrent();
+  insertHTMLAtCaret('<table><tr><th>&nbsp;</th><th>&nbsp;</th></tr><tr><td>&nbsp;</td><td>&nbsp;</td></tr><tr><td>&nbsp;</td><td>&nbsp;</td></tr></table>');
 };
 function tableAtCursor() {
   const sel = window.getSelection();
@@ -780,15 +737,13 @@ imgFile.addEventListener('change', () => {
 });
 function insertImage(dataUrl) {
   edBody.focus();
-  const el = document.createElement('img');
-  el.src = dataUrl;
-  const range = getEditRange();
-  range.deleteFromDocument();
-  range.insertNode(el);
-  const sel = window.getSelection();
-  const r = document.createRange();
-  r.setStartAfter(el); r.collapse(true);
-  sel.removeAllRanges(); sel.addRange(r);
+  let done = false;
+  try { done = document.execCommand('insertImage', false, dataUrl); } catch (e) { done = false; }
+  if (!done) {
+    const el = document.createElement('img');
+    el.src = dataUrl;
+    edBody.appendChild(el);
+  }
   saveCurrent();
 }
 
@@ -834,12 +789,10 @@ micBtn.onclick = () => {
 function insertTextAtCursor(text) {
   const current = edBody.textContent || '';
   if (current && !/\s$/.test(current) && !/^\s/.test(text)) text = ' ' + text;
-  const range = getEditRange();
-  range.deleteFromDocument();
-  range.insertNode(document.createTextNode(text));
-  range.collapse(false);
-  const sel = window.getSelection();
-  sel.removeAllRanges(); sel.addRange(range);
+  edBody.focus();
+  let done = false;
+  try { done = document.execCommand('insertText', false, text); } catch (e) { done = false; }
+  if (!done) edBody.appendChild(document.createTextNode(text));
   saveCurrent();
 }
 
@@ -1159,13 +1112,9 @@ initFirebase();
   function log(m){ dbg.textContent += m + '\n'; }
   window.addEventListener('error', function(e){ log('ERR: ' + e.message + ' @' + (e.filename||'') + ':' + (e.lineno||'')); });
   function state(){
-    var sel = window.getSelection();
-    var inBody = false, s = 'undef';
-    try { inBody = !!(sel.rangeCount && document.getElementById('edBody').contains(sel.getRangeAt(0).startContainer)); } catch(e){}
-    try { s = String(!!savedRange); } catch(e){}
     var hasUL = !!document.querySelector('#edBody ul.checklist');
     var hasTable = !!document.querySelector('#edBody table');
-    return 'sel=' + sel.rangeCount + ' inBody=' + inBody + ' saved=' + s + ' hasUL=' + hasUL + ' hasTable=' + hasTable;
+    return 'hasUL=' + hasUL + ' hasTable=' + hasTable;
   }
   ['tCheck','tTable'].forEach(function(id){
     var el = document.getElementById(id);
