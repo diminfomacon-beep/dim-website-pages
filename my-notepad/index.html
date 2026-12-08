@@ -1037,6 +1037,7 @@ function friendlyAuthError(e) {
   if (code === 'auth/operation-not-allowed') return 'Google sign-in is switched off in the settings';
   if (code === 'auth/unauthorized-domain') return 'this web address is not allowed for sign-in yet';
   if (code === 'auth/network-request-failed') return 'no internet connection right now';
+  if (code === 'auth/popup-blocked') return 'the sign-in window was blocked — allow pop-ups for this site and try again';
   if (code === 'auth/user-cancelled' || code === 'auth/popup-closed-by-user') return 'sign-in was cancelled';
   return (e && e.message) || code || 'unknown error';
 }
@@ -1045,8 +1046,11 @@ syncBtn.onclick = () => {
   if (currentUid) {
     if (confirm('Sign out of sync? Your notes stay on this phone.')) auth.signOut();
   } else {
+    /* Popup, not redirect: the redirect trip breaks in this phone's
+       browser ("missing initial state" — storage-partitioned).
+       A popup stays in the same tab, so the sign-in can finish. */
     setStatus('Opening Google sign-in…');
-    auth.signInWithRedirect(new firebase.auth.GoogleAuthProvider())
+    auth.signInWithPopup(new firebase.auth.GoogleAuthProvider())
       .catch((e) => setStatus('Sign-in didn\'t work: ' + friendlyAuthError(e)));
   }
 };
