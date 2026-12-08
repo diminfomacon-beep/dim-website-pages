@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#6b3aa0"/>
+      <stop offset="1" stop-color="#4a2270"/>
+    </linearGradient>
+    <filter id="sh" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="6" dy="10" stdDeviation="6" flood-color="#000000" flood-opacity="0.25"/>
+    </filter>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#bg)"/>
+  <g filter="url(#sh)">
+    <rect x="108" y="86" width="296" height="338" rx="34" fill="#ffffff"/>
+  </g>
+  <rect x="140" y="168" width="232" height="10" fill="#d9c8ee"/>
+  <rect x="140" y="218" width="232" height="10" fill="#d9c8ee"/>
+  <rect x="140" y="268" width="232" height="10" fill="#d9c8ee"/>
+  <polyline points="150,140 196,188 330,84" fill="none" stroke="#5b2a86" stroke-width="26" stroke-linecap="round" stroke-linejoin="round"/>
+  <polygon points="150,392 330,330 352,352 172,414" fill="#ffcd3c"/>
+  <polygon points="330,330 372,348 352,352" fill="#fae1b4"/>
+  <polygon points="352,352 372,348 366,364" fill="#3c3c3c"/>
+  <polygon points="150,392 172,414 150,436 128,414" fill="#f0788c"/>
+</svg>
