@@ -37,6 +37,12 @@
     display: flex; align-items: center; justify-content: center;
   }
   .icon-btn:active { background: rgba(255,255,255,.35); }
+  .sync-row { display: flex; align-items: center; gap: 8px; margin-top: 9px; }
+  #syncBtn {
+    border: 1px solid rgba(255,255,255,.5); background: rgba(255,255,255,.14); color: #fff;
+    border-radius: 16px; padding: 6px 12px; font-size: 13px; font-weight: 600;
+  }
+  #syncStatus { font-size: 12px; opacity: .9; }
 
   /* ---------- Tabs ---------- */
   #tabs {
@@ -50,6 +56,15 @@
   }
   .tab.active { background: #5b2a86; border-color: #5b2a86; color: #fff; }
   .tab.add { border-style: dashed; color: #5b2a86; }
+
+  /* ---------- Reminder banner ---------- */
+  #remindBanner {
+    display: none; margin: 10px 14px 0; background: #fff3cd; border: 1.5px solid #e6c34a;
+    border-radius: 12px; padding: 12px 14px; font-size: 14px; line-height: 1.45;
+  }
+  #remindBanner.show { display: block; }
+  #remindBanner b { color: #7a5b00; }
+  #remindBanner .dismiss { float: right; border: none; background: none; font-size: 16px; color: #7a5b00; }
 
   /* ---------- Notes list ---------- */
   #list { padding: 10px 14px 90px; }
@@ -86,22 +101,34 @@
   }
   #editor.open { display: flex; }
   .ed-top {
-    display: flex; align-items: center; gap: 8px;
-    padding: calc(10px + env(safe-area-inset-top)) 10px 8px;
+    display: flex; align-items: center; gap: 4px;
+    padding: calc(10px + env(safe-area-inset-top)) 8px 8px;
     border-bottom: 1px solid #eee;
   }
   .ed-top button {
-    border: none; background: none; font-size: 16px; font-weight: 600; color: #5b2a86;
-    padding: 8px 10px; border-radius: 8px;
+    border: none; background: none; font-size: 15px; font-weight: 600; color: #5b2a86;
+    padding: 8px 8px; border-radius: 8px;
   }
   .ed-top button.danger { color: #c0392b; }
   .ed-top button.armed { background: #fdecea; }
-  #edTab { margin-left: auto; border: 1px solid #ddd; border-radius: 8px; padding: 7px; font-size: 14px; background: #fff; max-width: 130px; }
+  #edTab { margin-left: auto; border: 1px solid #ddd; border-radius: 8px; padding: 7px; font-size: 14px; background: #fff; max-width: 110px; }
   #edTitle {
     border: none; outline: none; font-size: 21px; font-weight: 700;
-    padding: 14px 16px 6px; width: 100%; color: #222;
+    padding: 14px 16px 4px; width: 100%; color: #222; background: transparent;
   }
-  #edDate { font-size: 12px; color: #aaa; padding: 0 16px 8px; }
+  #edDate { font-size: 12px; color: #999; padding: 0 16px 6px; }
+  .color-row { display: flex; gap: 10px; padding: 2px 16px 8px; align-items: center; }
+  .color-row span { font-size: 12px; color: #999; }
+  .dot {
+    width: 26px; height: 26px; border-radius: 50%; border: 2px solid #ddd; padding: 0;
+  }
+  .dot.on { border-color: #5b2a86; box-shadow: 0 0 0 2px #fff inset, 0 0 0 2px #5b2a86; }
+  .remind-row { display: flex; gap: 8px; align-items: center; padding: 0 16px 8px; }
+  .remind-row label { font-size: 13px; color: #666; }
+  .remind-row input {
+    border: 1px solid #ddd; border-radius: 8px; padding: 6px 8px; font-size: 14px; flex: 1;
+  }
+  .remind-row button { border: none; background: none; color: #c0392b; font-size: 14px; }
   #toolbar {
     display: flex; gap: 6px; overflow-x: auto; padding: 8px 12px;
     border-top: 1px solid #eee; border-bottom: 1px solid #eee; background: #faf8f5;
@@ -113,7 +140,9 @@
     padding: 8px 11px; font-size: 15px; color: #333;
   }
   #toolbar button.on { background: #5b2a86; border-color: #5b2a86; color: #fff; }
-  #toolbar button.listening { background: #c0392b; border-color: #c0392b; color: #fff; animation: pulse 1.2s infinite; }
+  #toolbar button.listening, #toolbar button.recording {
+    background: #c0392b; border-color: #c0392b; color: #fff; animation: pulse 1.2s infinite;
+  }
   @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: .55; } }
   #edBody {
     flex: 1; overflow-y: auto; padding: 12px 16px calc(20px + env(safe-area-inset-bottom));
@@ -140,28 +169,65 @@
     border: solid #fff; border-width: 0 2.5px 2.5px 0; transform: rotate(45deg);
   }
   #edBody ul.checklist li[data-checked="true"] { color: #999; text-decoration: line-through; }
-  #listeningBar {
+  #listeningBar, #recordingBar {
     display: none; text-align: center; background: #fdecea; color: #c0392b;
     font-size: 14px; font-weight: 600; padding: 8px;
   }
-  #listeningBar.show { display: block; }
+  #listeningBar.show, #recordingBar.show { display: block; }
   .hint { font-size: 12px; color: #aaa; text-align: center; padding: 6px 16px 14px; }
+  #memos { padding: 0 16px; }
+  .memo {
+    display: flex; align-items: center; gap: 8px; background: #f3eef7;
+    border-radius: 10px; padding: 8px 10px; margin-bottom: 8px;
+  }
+  .memo audio { flex: 1; min-width: 0; height: 36px; }
+  .memo button { border: none; background: none; color: #c0392b; font-size: 18px; }
+
+  /* ---------- Draw overlay ---------- */
+  #drawOverlay {
+    position: fixed; inset: 0; z-index: 60; background: #fff;
+    display: none; flex-direction: column;
+  }
+  #drawOverlay.open { display: flex; }
+  .draw-top {
+    display: flex; align-items: center; gap: 8px;
+    padding: calc(10px + env(safe-area-inset-top)) 10px 8px; border-bottom: 1px solid #eee;
+  }
+  .draw-top button {
+    border: none; background: none; font-size: 15px; font-weight: 600; color: #5b2a86;
+    padding: 8px 10px; border-radius: 8px;
+  }
+  .draw-top .spacer { flex: 1; }
+  .draw-tools { display: flex; gap: 10px; padding: 10px 14px; align-items: center; border-bottom: 1px solid #eee; }
+  .pen {
+    width: 30px; height: 30px; border-radius: 50%; border: 2px solid #ddd; padding: 0;
+  }
+  .pen.on { border-color: #5b2a86; box-shadow: 0 0 0 2px #fff inset, 0 0 0 2px #5b2a86; }
+  #drawCanvas { flex: 1; touch-action: none; display: block; }
 </style>
+<script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
 </head>
 <body>
 
 <header>
   <h1>📝 My Notes</h1>
-  <div class="sub">Your notes live on this phone — nothing leaves it.</div>
+  <div class="sub">Your notes live on your phones — and sync between them when you're signed in.</div>
   <div class="header-row">
     <input id="search" type="search" placeholder="Search notes…" autocomplete="off">
     <button class="icon-btn" id="backupBtn" title="Back up all notes">⤓</button>
     <button class="icon-btn" id="importBtn" title="Restore a backup">⤒</button>
     <input type="file" id="importFile" accept=".json,application/json" hidden>
   </div>
+  <div class="sync-row">
+    <button id="syncBtn">☁️ Sign in to sync</button>
+    <span id="syncStatus">Saved on this phone only</span>
+  </div>
 </header>
 
 <div id="tabs"></div>
+<div id="remindBanner"></div>
 <div id="list"></div>
 <button id="newBtn" title="New note">＋</button>
 
@@ -169,11 +235,18 @@
   <div class="ed-top">
     <button id="backBtn">‹ Back</button>
     <button id="pinBtn" title="Pin this note">☆ Pin</button>
+    <button id="shareBtn" title="Share this note">Share</button>
     <button id="delBtn" class="danger" title="Delete this note">Delete</button>
     <select id="edTab" title="Which tab this note lives in"></select>
   </div>
   <input id="edTitle" placeholder="Title" autocomplete="off">
   <div id="edDate"></div>
+  <div class="color-row" id="colorRow"><span>Color</span></div>
+  <div class="remind-row">
+    <label for="edRemind">⏰ Remind me</label>
+    <input type="datetime-local" id="edRemind">
+    <button id="clearRemind" title="Clear reminder">✕</button>
+  </div>
   <div id="toolbar">
     <button id="tBold" title="Bold"><b>B</b></button>
     <button id="tItalic" title="Italic"><i>I</i></button>
@@ -182,35 +255,69 @@
     <button id="tAddRow" title="Add a row to the table">＋ Row</button>
     <button id="tAddCol" title="Add a column to the table">＋ Col</button>
     <button id="tImage" title="Add a photo">🖼 Photo</button>
+    <button id="tDraw" title="Draw or sketch">✏️ Draw</button>
     <button id="tMic" title="Dictate with your voice">🎤 Speak</button>
+    <button id="tMemo" title="Record a voice memo">🎙 Memo</button>
     <input type="file" id="imgFile" accept="image/*" hidden>
   </div>
   <div id="listeningBar">🎤 Listening… tap the mic again to stop</div>
+  <div id="recordingBar">🔴 Recording memo… tap 🎙 again to stop</div>
   <div id="edBody" contenteditable="true" data-placeholder="Start writing…"></div>
+  <div id="memos"></div>
   <div class="hint">Tap a checklist box to tick it off · Tap a table cell to type in it · Your note saves as you type.</div>
+</div>
+
+<div id="drawOverlay">
+  <div class="draw-top">
+    <button id="drawCancel">Cancel</button>
+    <span style="font-weight:700">Sketch</span>
+    <span class="spacer"></span>
+    <button id="drawClear">Clear</button>
+    <button id="drawSave" style="color:#fff;background:#5b2a86">Save to note</button>
+  </div>
+  <div class="draw-tools" id="drawTools"></div>
+  <canvas id="drawCanvas"></canvas>
 </div>
 
 <script>
 'use strict';
-/* ---------- Storage ---------- */
+/* ---------- Storage (local first, cloud sync when signed in) ---------- */
 const KEY = 'dana_notepad_v1';
+const COLORS = [
+  { name: 'White', bg: '#ffffff' },
+  { name: 'Yellow', bg: '#fff6b7' },
+  { name: 'Pink', bg: '#ffd9e4' },
+  { name: 'Mint', bg: '#d2f4d2' },
+  { name: 'Sky', bg: '#d3e9ff' },
+  { name: 'Lilac', bg: '#e9def8' }
+];
 let state = load();
 let activeTab = 'All';
 let currentId = null;
 let delArmed = false;
 
+function normalize(s) {
+  if (!s || !Array.isArray(s.notes) || !Array.isArray(s.tabs)) return { tabs: ['Personal', 'Business', 'Brightwood'], notes: [], updatedAt: 0 };
+  s.notes.forEach(n => {
+    if (!n.color) n.color = 'White';
+    if (!Array.isArray(n.memos)) n.memos = [];
+    if (typeof n.pinned !== 'boolean') n.pinned = false;
+    if (!n.updated) n.updated = Date.now();
+  });
+  if (!s.updatedAt) s.updatedAt = 0;
+  return s;
+}
 function load() {
   try {
     const raw = localStorage.getItem(KEY);
-    if (raw) {
-      const s = JSON.parse(raw);
-      if (s && Array.isArray(s.notes) && Array.isArray(s.tabs)) return s;
-    }
+    if (raw) return normalize(JSON.parse(raw));
   } catch (e) {}
-  return { tabs: ['Personal', 'Business', 'Brightwood'], notes: [] };
+  return normalize(null);
 }
 function save() {
+  state.updatedAt = Date.now();
   try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {}
+  schedulePush();
 }
 function uid() { return 'n' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
 function esc(s) {
@@ -235,7 +342,13 @@ function noteBadges(n) {
   if ((n.body || '').includes('checklist')) b.push('☑ list');
   if ((n.body || '').includes('<table')) b.push('▦ table');
   if ((n.body || '').includes('<img')) b.push('🖼 photo');
+  if (n.memos && n.memos.length) b.push('🎙 ' + n.memos.length + ' memo' + (n.memos.length > 1 ? 's' : ''));
+  if (n.reminder && !n.reminderFired) b.push('⏰ ' + fmtDate(new Date(n.reminder).getTime()));
   return b.join(' · ');
+}
+function colorBg(name) {
+  const c = COLORS.find(x => x.name === name);
+  return c ? c.bg : '#ffffff';
 }
 
 /* ---------- Tabs ---------- */
@@ -285,6 +398,7 @@ function renderList() {
   notes.forEach(n => {
     const card = document.createElement('div');
     card.className = 'note-card';
+    card.style.background = colorBg(n.color);
     const badges = noteBadges(n);
     card.innerHTML =
       (n.pinned ? '<span class="pin">📌</span>' : '') +
@@ -301,7 +415,8 @@ document.getElementById('newBtn').onclick = () => {
   const n = {
     id: uid(),
     tab: activeTab === 'All' ? (state.tabs[0] || 'Personal') : activeTab,
-    title: '', body: '', pinned: false, updated: Date.now()
+    title: '', body: '', pinned: false, updated: Date.now(),
+    color: 'White', reminder: null, reminderFired: false, memos: []
   };
   state.notes.push(n);
   save(); renderList();
@@ -314,8 +429,10 @@ const edTitle = document.getElementById('edTitle');
 const edBody = document.getElementById('edBody');
 const edDate = document.getElementById('edDate');
 const edTab = document.getElementById('edTab');
+const edRemind = document.getElementById('edRemind');
 const pinBtn = document.getElementById('pinBtn');
 const delBtn = document.getElementById('delBtn');
+const memosEl = document.getElementById('memos');
 
 function currentNote() { return state.notes.find(n => n.id === currentId); }
 function fillTabSelect() {
@@ -324,6 +441,48 @@ function fillTabSelect() {
     const o = document.createElement('option');
     o.value = t; o.textContent = t;
     edTab.appendChild(o);
+  });
+}
+function renderColorRow() {
+  const row = document.getElementById('colorRow');
+  row.querySelectorAll('.dot').forEach(d => d.remove());
+  const n = currentNote();
+  COLORS.forEach(c => {
+    const d = document.createElement('button');
+    d.className = 'dot' + (n && n.color === c.name ? ' on' : '');
+    d.style.background = c.bg;
+    d.title = c.name;
+    d.onclick = () => {
+      const note = currentNote();
+      if (!note) return;
+      note.color = c.name;
+      editor.style.background = colorBg(c.name);
+      renderColorRow();
+      saveCurrent();
+    };
+    row.appendChild(d);
+  });
+}
+function renderMemos() {
+  const n = currentNote();
+  memosEl.innerHTML = '';
+  if (!n || !n.memos.length) return;
+  n.memos.forEach(m => {
+    const div = document.createElement('div');
+    div.className = 'memo';
+    const audio = document.createElement('audio');
+    audio.controls = true;
+    audio.src = m.data;
+    const del = document.createElement('button');
+    del.textContent = '✕';
+    del.title = 'Delete this memo';
+    del.onclick = () => {
+      n.memos = n.memos.filter(x => x.id !== m.id);
+      saveCurrent(); renderMemos();
+    };
+    div.appendChild(audio);
+    div.appendChild(del);
+    memosEl.appendChild(div);
   });
 }
 function openNote(id) {
@@ -335,9 +494,12 @@ function openNote(id) {
   edTitle.value = n.title || '';
   edBody.innerHTML = n.body || '';
   edDate.textContent = 'Last edited ' + fmtDate(n.updated);
+  edRemind.value = n.reminder ? n.reminder.slice(0, 16) : '';
+  editor.style.background = colorBg(n.color);
   pinBtn.textContent = n.pinned ? '★ Pinned' : '☆ Pin';
   delArmed = false; delBtn.textContent = 'Delete'; delBtn.classList.remove('armed');
-  stopListening();
+  stopListening(); stopMemo();
+  renderColorRow(); renderMemos();
   editor.classList.add('open');
   setTimeout(() => edTitle.focus(), 50);
 }
@@ -345,6 +507,7 @@ function closeEditor() {
   saveCurrent();
   editor.classList.remove('open');
   currentId = null;
+  if (pendingRemote) { pendingRemote = null; applyRemoteData(pendingRemoteData); }
   renderList();
 }
 function saveCurrent() {
@@ -359,6 +522,23 @@ function saveCurrent() {
 edTitle.addEventListener('input', saveCurrent);
 edBody.addEventListener('input', saveCurrent);
 edTab.addEventListener('change', saveCurrent);
+edRemind.addEventListener('change', () => {
+  const n = currentNote();
+  if (!n) return;
+  n.reminder = edRemind.value ? new Date(edRemind.value).toISOString() : null;
+  n.reminderFired = false;
+  saveCurrent();
+  if (n.reminder && 'Notification' in window && Notification.permission === 'default') {
+    Notification.requestPermission().catch(() => {});
+  }
+});
+document.getElementById('clearRemind').onclick = () => {
+  const n = currentNote();
+  if (!n) return;
+  n.reminder = null; n.reminderFired = false;
+  edRemind.value = '';
+  saveCurrent();
+};
 document.getElementById('backBtn').onclick = closeEditor;
 pinBtn.onclick = () => {
   const n = currentNote();
@@ -380,6 +560,18 @@ delBtn.onclick = () => {
   editor.classList.remove('open');
   currentId = null;
   renderList();
+};
+document.getElementById('shareBtn').onclick = async () => {
+  const n = currentNote();
+  if (!n) return;
+  const text = (n.title || 'Note') + '\n\n' + plainText(n.body) +
+    (n.memos && n.memos.length ? '\n\n(' + n.memos.length + ' voice memo' + (n.memos.length > 1 ? 's' : '') + ' attached — memos stay in the app.)' : '');
+  if (navigator.share) {
+    try { await navigator.share({ title: n.title || 'Note', text: text }); } catch (e) {}
+  } else if (navigator.clipboard) {
+    try { await navigator.clipboard.writeText(text); alert('Note copied — paste it anywhere.'); }
+    catch (e) { alert('Sharing is not available in this browser.'); }
+  } else { alert('Sharing is not available in this browser.'); }
 };
 
 /* Checklist: tap a box to tick it off */
@@ -474,8 +666,8 @@ imgFile.addEventListener('change', () => {
   reader.onload = (e) => {
     const img = new Image();
     img.onload = () => {
-      // Shrink big photos so notes stay small and fast
-      const max = 900;
+      // Shrink big photos so notes stay small, fast, and syncable
+      const max = 800;
       let w = img.width, h = img.height;
       if (w > max || h > max) {
         const s = Math.min(max / w, max / h);
@@ -484,25 +676,27 @@ imgFile.addEventListener('change', () => {
       const cv = document.createElement('canvas');
       cv.width = w; cv.height = h;
       cv.getContext('2d').drawImage(img, 0, 0, w, h);
-      const dataUrl = cv.toDataURL('image/jpeg', 0.82);
-      edBody.focus();
-      const sel = window.getSelection();
-      const el = document.createElement('img');
-      el.src = dataUrl;
-      if (sel.rangeCount) {
-        const range = sel.getRangeAt(0);
-        range.deleteFromDocument();
-        range.insertNode(el);
-      } else {
-        edBody.appendChild(el);
-      }
-      saveCurrent();
+      insertImage(cv.toDataURL('image/jpeg', 0.78));
     };
     img.src = e.target.result;
   };
   reader.readAsDataURL(file);
   imgFile.value = '';
 });
+function insertImage(dataUrl) {
+  edBody.focus();
+  const el = document.createElement('img');
+  el.src = dataUrl;
+  const sel = window.getSelection();
+  if (sel.rangeCount) {
+    const range = sel.getRangeAt(0);
+    range.deleteFromDocument();
+    range.insertNode(el);
+  } else {
+    edBody.appendChild(el);
+  }
+  saveCurrent();
+}
 
 /* ---------- Voice dictation ---------- */
 const micBtn = document.getElementById('tMic');
@@ -525,7 +719,7 @@ micBtn.onclick = () => {
   }
   recog = new SR();
   recog.lang = 'en-US';
-  recog.interimResults = true;
+  recog.interimResults = false;
   recog.continuous = true;
   recog.onresult = (e) => {
     for (let i = e.resultIndex; i < e.results.length; i++) {
@@ -556,6 +750,162 @@ function insertTextAtCursor(text) {
   saveCurrent();
 }
 
+/* ---------- Voice memos ---------- */
+const memoBtn = document.getElementById('tMemo');
+const recordingBar = document.getElementById('recordingBar');
+let mediaRec = null;
+let memoChunks = [];
+let recording = false;
+function stopMemo() {
+  recording = false;
+  memoBtn.classList.remove('recording');
+  recordingBar.classList.remove('show');
+  memoBtn.textContent = '🎙 Memo';
+  if (mediaRec && mediaRec.state !== 'inactive') { try { mediaRec.stop(); } catch (e) {} }
+  mediaRec = null;
+}
+memoBtn.onclick = async () => {
+  if (recording) { stopMemo(); return; }
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+    alert('Voice memos need Chrome on your phone.');
+    return;
+  }
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    memoChunks = [];
+    mediaRec = new MediaRecorder(stream);
+    mediaRec.ondataavailable = (e) => { if (e.data.size) memoChunks.push(e.data); };
+    mediaRec.onstop = () => {
+      stream.getTracks().forEach(t => t.stop());
+      if (!memoChunks.length) return;
+      const blob = new Blob(memoChunks, { type: mediaRec.mimeType || 'audio/webm' });
+      const reader = new FileReader();
+      reader.onload = () => {
+        const n = currentNote();
+        if (!n) return;
+        n.memos.push({ id: uid(), data: reader.result, ts: Date.now() });
+        saveCurrent(); renderMemos();
+      };
+      reader.readAsDataURL(blob);
+    };
+    mediaRec.start();
+    recording = true;
+    memoBtn.classList.add('recording');
+    memoBtn.textContent = '■ Stop';
+    recordingBar.classList.add('show');
+  } catch (e) {
+    alert('Could not use the microphone. Check that this page is allowed to use it.');
+  }
+};
+
+/* ---------- Sketch pad ---------- */
+const drawOverlay = document.getElementById('drawOverlay');
+const drawCanvas = document.getElementById('drawCanvas');
+const drawCtx = drawCanvas.getContext('2d');
+const PEN_COLORS = ['#222222', '#5b2a86', '#2563eb', '#c0392b'];
+let penColor = PEN_COLORS[0];
+let drawing = false;
+let lastPt = null;
+(function buildDrawTools() {
+  const tools = document.getElementById('drawTools');
+  PEN_COLORS.forEach(c => {
+    const b = document.createElement('button');
+    b.className = 'pen' + (c === penColor ? ' on' : '');
+    b.style.background = c;
+    b.onclick = () => {
+      penColor = c;
+      tools.querySelectorAll('.pen').forEach(p => p.classList.remove('on'));
+      b.classList.add('on');
+    };
+    tools.appendChild(b);
+  });
+  const eraser = document.createElement('button');
+  eraser.className = 'pen';
+  eraser.textContent = '⌫';
+  eraser.style.fontSize = '16px';
+  eraser.title = 'Eraser';
+  eraser.onclick = () => {
+    penColor = '#ffffff';
+    tools.querySelectorAll('.pen').forEach(p => p.classList.remove('on'));
+    eraser.classList.add('on');
+  };
+  tools.appendChild(eraser);
+})();
+function sizeCanvas() {
+  const r = drawCanvas.getBoundingClientRect();
+  const scale = Math.min(window.devicePixelRatio || 1, 2);
+  drawCanvas.width = Math.max(1, Math.round(r.width * scale));
+  drawCanvas.height = Math.max(1, Math.round(r.height * scale));
+  drawCtx.fillStyle = '#ffffff';
+  drawCtx.fillRect(0, 0, drawCanvas.width, drawCanvas.height);
+  drawCtx.lineWidth = 4 * scale;
+  drawCtx.lineCap = 'round';
+  drawCtx.lineJoin = 'round';
+}
+function drawPt(e) {
+  const r = drawCanvas.getBoundingClientRect();
+  const scale = Math.min(window.devicePixelRatio || 1, 2);
+  return { x: (e.clientX - r.left) * scale, y: (e.clientY - r.top) * scale };
+}
+drawCanvas.addEventListener('pointerdown', (e) => {
+  drawing = true; lastPt = drawPt(e);
+  drawCtx.beginPath(); drawCtx.moveTo(lastPt.x, lastPt.y);
+  drawCanvas.setPointerCapture(e.pointerId);
+});
+drawCanvas.addEventListener('pointermove', (e) => {
+  if (!drawing) return;
+  const p = drawPt(e);
+  drawCtx.strokeStyle = penColor;
+  drawCtx.beginPath(); drawCtx.moveTo(lastPt.x, lastPt.y); drawCtx.lineTo(p.x, p.y); drawCtx.stroke();
+  lastPt = p;
+});
+['pointerup', 'pointercancel', 'pointerleave'].forEach(ev =>
+  drawCanvas.addEventListener(ev, () => { drawing = false; lastPt = null; }));
+document.getElementById('tDraw').onclick = () => {
+  drawOverlay.classList.add('open');
+  setTimeout(sizeCanvas, 30);
+};
+document.getElementById('drawCancel').onclick = () => drawOverlay.classList.remove('open');
+document.getElementById('drawClear').onclick = () => {
+  drawCtx.fillStyle = '#ffffff';
+  drawCtx.fillRect(0, 0, drawCanvas.width, drawCanvas.height);
+};
+document.getElementById('drawSave').onclick = () => {
+  insertImage(drawCanvas.toDataURL('image/png'));
+  drawOverlay.classList.remove('open');
+};
+
+/* ---------- Reminders ---------- */
+const remindBanner = document.getElementById('remindBanner');
+function checkReminders() {
+  const now = Date.now();
+  let changed = false;
+  const due = state.notes.filter(n => n.reminder && !n.reminderFired && new Date(n.reminder).getTime() <= now);
+  due.forEach(n => {
+    n.reminderFired = true;
+    changed = true;
+    if ('Notification' in window && Notification.permission === 'granted') {
+      try { new Notification('⏰ Reminder', { body: n.title || 'Your note' }); } catch (e) {}
+    }
+  });
+  if (changed) { save(); renderList(); }
+  if (due.length) {
+    const n = due[0];
+    remindBanner.innerHTML =
+      '<button class="dismiss" id="dismissRemind">✕</button>' +
+      '⏰ <b>Reminder:</b> ' + esc(n.title || 'Untitled note') +
+      (due.length > 1 ? ' (+' + (due.length - 1) + ' more)' : '') +
+      ' — tap to open.';
+    remindBanner.classList.add('show');
+    remindBanner.onclick = (e) => {
+      if (e.target.id === 'dismissRemind') { remindBanner.classList.remove('show'); return; }
+      remindBanner.classList.remove('show');
+      openNote(n.id);
+    };
+  }
+}
+setInterval(checkReminders, 60000);
+
 /* ---------- Backup & restore ---------- */
 document.getElementById('backupBtn').onclick = () => {
   const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
@@ -573,21 +923,140 @@ importFile.addEventListener('change', () => {
   const reader = new FileReader();
   reader.onload = (e) => {
     try {
-      const s = JSON.parse(e.target.result);
-      if (s && Array.isArray(s.notes) && Array.isArray(s.tabs)) {
-        if (confirm('Replace all your notes with this backup?')) {
-          state = s; save(); renderTabs(); renderList();
-        }
-      } else { alert('That file does not look like a notes backup.'); }
+      const s = normalize(JSON.parse(e.target.result));
+      if (confirm('Replace all your notes with this backup?')) {
+        state = s; save(); renderTabs(); renderList();
+      }
     } catch (err) { alert('Could not read that backup file.'); }
   };
   reader.readAsText(file);
   importFile.value = '';
 });
 
+/* ---------- Sync between phones (Firebase, same project as the website forms) ---------- */
+const syncBtn = document.getElementById('syncBtn');
+const syncStatus = document.getElementById('syncStatus');
+let db = null, auth = null, currentUid = null, unsub = null;
+let lastSyncedData = null;
+let pushTimer = null;
+let pendingRemote = false, pendingRemoteData = null;
+
+function setStatus(t) { syncStatus.textContent = t; }
+function initFirebase() {
+  try {
+    if (typeof firebase === 'undefined') { setStatus('Offline — saved on this phone only'); return; }
+    const firebaseConfig = {
+      apiKey: "AIzaSyAFh17kO3JE1CyuH9XrqWu19RvadSEFP20",
+      authDomain: "gift-planning-form.firebaseapp.com",
+      projectId: "gift-planning-form",
+      storageBucket: "gift-planning-form.firebasestorage.app",
+      messagingSenderId: "777169863477",
+      appId: "1:777169863477:web:2fd112b16b0982dc7c427c",
+      measurementId: "G-6XL7M7Z692"
+    };
+    if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+    auth = firebase.auth();
+    db = firebase.firestore();
+    auth.getRedirectResult().catch(() => {});
+    auth.onAuthStateChanged((user) => {
+      if (user) {
+        currentUid = user.uid;
+        syncBtn.textContent = '☁️ Synced as ' + (user.displayName || user.email || 'you');
+        setStatus('Connecting…');
+        startSync();
+      } else {
+        currentUid = null;
+        if (unsub) { unsub(); unsub = null; }
+        syncBtn.textContent = '☁️ Sign in to sync';
+        setStatus('Saved on this phone only');
+      }
+    });
+  } catch (e) {
+    setStatus('Saved on this phone only');
+  }
+}
+syncBtn.onclick = () => {
+  if (!auth) { alert('Sync needs an internet connection — your notes are still saved on this phone.'); return; }
+  if (currentUid) {
+    if (confirm('Sign out of sync? Your notes stay on this phone.')) auth.signOut();
+  } else {
+    auth.signInWithRedirect(new firebase.auth.GoogleAuthProvider());
+  }
+};
+function startSync() {
+  if (!db || !currentUid) return;
+  const ref = db.collection('notepad').doc(currentUid);
+  ref.get().then((snap) => {
+    if (snap.exists) {
+      const remote = snap.data();
+      if (remote && remote.data && remote.updatedAt > (state.updatedAt || 0)) {
+        applyRemoteData(remote.data);
+      } else {
+        pushNow();
+      }
+    } else {
+      pushNow();
+    }
+  }).catch((e) => {
+    setStatus(e && e.code === 'permission-denied'
+      ? 'Sync is blocked — one setting to turn on (ask Muse)'
+      : 'Could not reach sync — saved on this phone');
+  });
+  if (unsub) unsub();
+  unsub = ref.onSnapshot((snap) => {
+    if (!snap.exists) return;
+    const remote = snap.data();
+    if (!remote || !remote.data || remote.data === lastSyncedData) return;
+    if (remote.updatedAt <= (state.updatedAt || 0)) return;
+    if (currentId) {
+      // Don't yank a note out from under you while you're editing it
+      pendingRemote = true; pendingRemoteData = remote.data;
+      setStatus('New changes from your other phone — will show when you close this note');
+    } else {
+      applyRemoteData(remote.data);
+    }
+  }, (e) => {
+    if (e && e.code === 'permission-denied') setStatus('Sync is blocked — one setting to turn on (ask Muse)');
+  });
+}
+function applyRemoteData(dataStr) {
+  try {
+    const incoming = normalize(JSON.parse(dataStr));
+    state = incoming;
+    lastSyncedData = dataStr;
+    try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {}
+    renderTabs(); renderList();
+    setStatus('☁️ Synced');
+  } catch (e) {}
+}
+function schedulePush() {
+  if (!currentUid) return;
+  clearTimeout(pushTimer);
+  pushTimer = setTimeout(pushNow, 1500);
+}
+function pushNow() {
+  if (!db || !currentUid) return;
+  const dataStr = JSON.stringify(state);
+  if (dataStr.length > 900000) {
+    setStatus('Too many photos/memos to sync — still saved on this phone');
+    return;
+  }
+  lastSyncedData = dataStr;
+  db.collection('notepad').doc(currentUid).set(
+    { data: dataStr, updatedAt: state.updatedAt || Date.now() }, { merge: true }
+  ).then(() => setStatus('☁️ Synced'))
+  .catch((e) => {
+    setStatus(e && e.code === 'permission-denied'
+      ? 'Sync is blocked — one setting to turn on (ask Muse)'
+      : 'Could not reach sync — saved on this phone');
+  });
+}
+
 /* ---------- Start ---------- */
 renderTabs();
 renderList();
+checkReminders();
+initFirebase();
 </script>
 </body>
 </html>
