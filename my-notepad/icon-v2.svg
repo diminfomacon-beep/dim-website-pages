@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="112" fill="#cbb6f2"/>
+  <rect x="96" y="70" width="320" height="380" rx="28" fill="#ffffff" stroke="#4a2ee0" stroke-width="16"/>
+  <text x="256" y="148" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="62" font-weight="900" letter-spacing="4" fill="#ffcd3c">D&#183;I&#183;M&#183;</text>
+  <path d="M140 188 q20 -12 40 0 t40 0 t40 0 t40 0 t40 0 t40 0" fill="none" stroke="#222222" stroke-width="6" stroke-linecap="round"/>
+  <path d="M140 238 q20 -12 40 0 t40 0 t40 0 t40 0 t40 0 t40 0" fill="none" stroke="#222222" stroke-width="6" stroke-linecap="round"/>
+  <path d="M140 288 q20 -12 40 0 t40 0 t40 0 t40 0 t40 0 t40 0" fill="none" stroke="#222222" stroke-width="6" stroke-linecap="round"/>
+  <path d="M140 338 q20 -12 40 0 t40 0 t40 0 t40 0 t40 0 t40 0" fill="none" stroke="#222222" stroke-width="6" stroke-linecap="round"/>
+  <path d="M152 322 L216 388 L384 196" fill="none" stroke="#ffcd3c" stroke-width="30" stroke-linecap="round" stroke-linejoin="round"/>
+  <g>
+    <line x1="269" y1="388" x2="255" y2="388" stroke="#ffcd3c" stroke-width="7" stroke-linecap="round"/><line x1="273" y1="372" x2="261" y2="366" stroke="#ffcd3c" stroke-width="7" stroke-linecap="round"/><line x1="284" y1="361" x2="278" y2="349" stroke="#ffcd3c" stroke-width="7" stroke-linecap="round"/><line x1="300" y1="357" x2="300" y2="343" stroke="#ffcd3c" stroke-width="7" stroke-linecap="round"/><line x1="316" y1="361" x2="322" y2="349" stroke="#ffcd3c" stroke-width="7" stroke-linecap="round"/><line x1="327" y1="372" x2="339" y2="366" stroke="#ffcd3c" stroke-width="7" stroke-linecap="round"/><line x1="331" y1="388" x2="345" y2="388" stroke="#ffcd3c" stroke-width="7" stroke-linecap="round"/>
+    <circle cx="300" cy="388" r="26" fill="#ffcd3c"/>
+    <rect x="288" y="410" width="24" height="14" rx="4" fill="#222222"/>
+  </g>
+</svg>
