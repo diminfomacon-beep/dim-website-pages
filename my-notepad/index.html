@@ -187,8 +187,9 @@
   #edBody ul.checklist li[data-checked="true"] .box::after {
     content: "✓"; font-weight: 700;
   }
-  #edBody ul.checklist li .txt { display: inline; }
-  #edBody ul.checklist li[data-checked="true"] .txt { color: #999; text-decoration: line-through; }
+  /* The strike crosses the words only: the box is absolutely positioned
+     (out of flow), so the line never crosses it. */
+  #edBody ul.checklist li[data-checked="true"] { color: #999; text-decoration: line-through; }
   #listeningBar, #recordingBar {
     display: none; text-align: center; background: #fdecea; color: #c0392b;
     font-size: 14px; font-weight: 600; padding: 8px;
@@ -745,19 +746,6 @@ function normalizeChecklist() {
     } else if (box !== li.firstChild) {
       li.insertBefore(box, li.firstChild);
     }
-    /* Wrap any bare words in the line in .txt so the strike-through
-       only crosses the words, never the box. */
-    const loose = Array.from(li.childNodes).filter(nd =>
-      nd !== box && !(nd.nodeType === 1 && nd.classList && nd.classList.contains('txt')));
-    if (loose.length) {
-      let txt = li.querySelector('.txt');
-      if (!txt) {
-        txt = document.createElement('span');
-        txt.className = 'txt';
-        li.insertBefore(txt, loose[0]);
-      }
-      loose.forEach(nd => txt.appendChild(nd));
-    }
   });
 }
 edBody.addEventListener('click', (e) => {
@@ -847,7 +835,7 @@ document.getElementById('tTextColor').onclick = (e) => toggleFmt('fore', e.curre
 fmtPalette.addEventListener('mousedown', (e) => { if (e.target.closest('button')) e.preventDefault(); });
 
 document.getElementById('tCheck').onclick = () => {
-  insertHTMLAtCaret('<ul class="checklist"><li data-checked="false"><span class="box" contenteditable="false"></span><span class="txt">&nbsp;</span></li></ul>');
+  insertHTMLAtCaret('<ul class="checklist"><li data-checked="false"><span class="box" contenteditable="false"></span>&nbsp;</li></ul>');
   normalizeChecklist();
 };
 
