@@ -7,8 +7,9 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="My Notes">
 <link rel="manifest" href="manifest.json">
-<link rel="apple-touch-icon" href="icon-v2.svg">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/svg+xml" href="icon-v2.svg">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <title>My Notes</title>
 <style>
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -170,19 +171,24 @@
   }
   #edBody table th { background: #f3eef7; }
   #edBody ul.checklist { list-style: none; padding-left: 4px; margin: 8px 0; }
-  #edBody ul.checklist li { padding: 4px 0 4px 30px; position: relative; min-height: 26px; }
-  #edBody ul.checklist li::before {
-    content: ""; position: absolute; left: 0; top: 5px; width: 20px; height: 20px;
+  #edBody ul.checklist li { padding: 4px 0 4px 32px; position: relative; min-height: 28px; }
+  /* The box is a real element (not a drawn shape), so only a tap on it
+     ticks the line off — tapping the words just edits them. */
+  #edBody ul.checklist li .box {
+    position: absolute; left: 0; top: 5px; width: 22px; height: 22px;
     border: 2px solid #999; border-radius: 6px; background: #fff;
+    display: inline-flex; align-items: center; justify-content: center;
+    font-size: 15px; line-height: 1; color: #fff;
+    user-select: none; -webkit-user-select: none; touch-action: manipulation;
   }
-  #edBody ul.checklist li[data-checked="true"]::before {
+  #edBody ul.checklist li[data-checked="true"] .box {
     background: #5b2a86; border-color: #5b2a86;
   }
-  #edBody ul.checklist li[data-checked="true"]::after {
-    content: ""; position: absolute; left: 6px; top: 9px; width: 5px; height: 10px;
-    border: solid #fff; border-width: 0 2.5px 2.5px 0; transform: rotate(45deg);
+  #edBody ul.checklist li[data-checked="true"] .box::after {
+    content: "✓"; font-weight: 700;
   }
-  #edBody ul.checklist li[data-checked="true"] { color: #999; text-decoration: line-through; }
+  #edBody ul.checklist li .txt { display: inline; }
+  #edBody ul.checklist li[data-checked="true"] .txt { color: #999; text-decoration: line-through; }
   #listeningBar, #recordingBar {
     display: none; text-align: center; background: #fdecea; color: #c0392b;
     font-size: 14px; font-weight: 600; padding: 8px;
@@ -218,6 +224,86 @@
   }
   .pen.on { border-color: #5b2a86; box-shadow: 0 0 0 2px #fff inset, 0 0 0 2px #5b2a86; }
   #drawCanvas { flex: 1; touch-action: none; display: block; }
+
+  /* ---------- Sort row ---------- */
+  #sortRow {
+    display: flex; gap: 8px; align-items: center; padding: 8px 14px 0;
+  }
+  #sortRow label { font-size: 13px; color: #666; font-weight: 600; }
+  #sortSel {
+    border: 1px solid #d8cfc2; border-radius: 9px; padding: 7px 8px;
+    font-size: 14px; background: #fff; color: #333; flex: 1; min-width: 0;
+  }
+  #calBtn {
+    border: 1.5px solid #5b2a86; background: #fff; color: #5b2a86; border-radius: 9px;
+    padding: 7px 13px; font-size: 14px; font-weight: 700; flex: none;
+  }
+
+  /* ---------- Calendar ---------- */
+  #calOverlay {
+    position: fixed; inset: 0; z-index: 50; background: #f7f4ef;
+    display: none; flex-direction: column; overflow-y: auto;
+  }
+  #calOverlay.open { display: flex; }
+  .cal-top {
+    display: flex; align-items: center; gap: 6px;
+    padding: calc(12px + env(safe-area-inset-top)) 12px 10px;
+    background: #5b2a86; color: #fff; position: sticky; top: 0; z-index: 2;
+  }
+  .cal-top button {
+    border: none; background: rgba(255,255,255,.18); color: #fff;
+    border-radius: 9px; padding: 8px 11px; font-size: 15px; font-weight: 600;
+  }
+  .cal-top .spacer { flex: 1; }
+  #calTitle { font-size: 17px; font-weight: 700; flex: 1; text-align: center; }
+  .cal-actions { padding: 12px 14px 0; }
+  .cal-actions button {
+    border: 1.5px solid #5b2a86; background: #fff; color: #5b2a86; border-radius: 9px;
+    padding: 8px 13px; font-size: 14px; font-weight: 700;
+  }
+  #bdayForm {
+    display: none; gap: 8px; padding: 10px 14px 0; flex-wrap: wrap;
+  }
+  #bdayForm input {
+    border: 1px solid #ddd; border-radius: 9px; padding: 8px 10px;
+    font-size: 14px; flex: 1; min-width: 120px;
+  }
+  #bdayForm button {
+    border: none; background: #5b2a86; color: #fff; border-radius: 9px;
+    padding: 8px 13px; font-size: 14px; font-weight: 700;
+  }
+  #bdayForm #bdayCancel { background: #999; }
+  #calGrid { padding: 10px 14px 0; }
+  .cal-week, .cal-days {
+    display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; text-align: center;
+  }
+  .cal-week span { font-size: 12px; font-weight: 700; color: #999; padding: 4px 0; }
+  .cal-cell {
+    border: none; background: #fff; border-radius: 10px; min-height: 52px;
+    font-size: 15px; font-weight: 600; color: #333; padding: 6px 2px 4px;
+    display: flex; flex-direction: column; align-items: center; gap: 3px;
+  }
+  .cal-cell.today { background: #e9def8; color: #5b2a86; }
+  .cal-cell.sel { outline: 2.5px solid #5b2a86; }
+  .cal-blank { min-height: 52px; }
+  .cal-cell .dots { display: flex; gap: 3px; height: 7px; align-items: center; }
+  .cal-cell .dots i { width: 7px; height: 7px; border-radius: 50%; display: block; }
+  #calDay { padding: 12px 14px 0; }
+  #calDay h4, #calBdays h4 { margin: 4px 0 8px; font-size: 16px; }
+  .cal-item {
+    background: #fff; border-radius: 10px; padding: 11px 13px; margin-bottom: 8px;
+    font-size: 15px; box-shadow: 0 1px 3px rgba(0,0,0,.07);
+  }
+  .cal-item.cal-rem:active { background: #f3eef7; }
+  .cal-none { color: #888; font-size: 14px; padding: 6px 2px; }
+  .cal-del { border: none; background: none; color: #c0392b; font-size: 15px; float: right; }
+  .cal-legend {
+    display: flex; gap: 16px; padding: 4px 16px 0; font-size: 12px; color: #666;
+  }
+  .cal-legend .lg i {
+    display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 5px;
+  }
+  #calBdays { padding: 6px 14px 40px; }
 </style>
 <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
@@ -232,6 +318,7 @@
     <input id="search" type="search" placeholder="Search notes…" autocomplete="off">
     <button class="icon-btn" id="backupBtn" title="Back up all notes">⤓</button>
     <button class="icon-btn" id="importBtn" title="Restore a backup">⤒</button>
+    <button class="icon-btn" id="bellBtn" title="Reminder notifications">🔕</button>
     <input type="file" id="importFile" accept=".json,application/json" hidden>
   </div>
   <div class="sync-row">
@@ -241,6 +328,16 @@
 </header>
 
 <div id="tabs"></div>
+<div id="sortRow">
+  <label for="sortSel">Sort</label>
+  <select id="sortSel">
+    <option value="edited">Last edited</option>
+    <option value="created-desc">Date created (newest)</option>
+    <option value="created-asc">Date created (oldest)</option>
+    <option value="reminder">Reminder date</option>
+  </select>
+  <button id="calBtn" title="Calendar with reminders, birthdays and holidays">📅 Calendar</button>
+</div>
 <div id="remindBanner"></div>
 <div id="list"></div>
 <button id="newBtn" title="New note">＋</button>
@@ -281,7 +378,29 @@
   <div id="recordingBar">🔴 Recording memo… tap 🎙 again to stop</div>
   <div id="edBody" contenteditable="true" data-placeholder="Start writing…"></div>
   <div id="memos"></div>
-  <div class="hint">Tap a checklist box to tick it off · Tap a table cell to type in it · Your note saves as you type.</div>
+  <div class="hint">Tap only the box to tick a line off — tap the words to edit them · Voice memos are saved inside this note on your phone · Your note saves as you type.</div>
+</div>
+
+<div id="calOverlay">
+  <div class="cal-top">
+    <button id="calPrev">‹</button>
+    <span id="calTitle"></span>
+    <button id="calNext">›</button>
+    <span class="spacer"></span>
+    <button id="calToday">Today</button>
+    <button id="calClose">Done</button>
+  </div>
+  <div class="cal-actions"><button id="calAddBday">＋ Add a birthday</button></div>
+  <div id="bdayForm">
+    <input id="bdayName" placeholder="Whose birthday?" autocomplete="off">
+    <input id="bdayDate" type="date">
+    <button id="bdaySave">Save</button>
+    <button id="bdayCancel">Cancel</button>
+  </div>
+  <div id="calGrid"></div>
+  <div id="calDay"></div>
+  <div class="cal-legend"><span class="lg"><i style="background:#5b2a86"></i>Reminder</span><span class="lg"><i style="background:#e75480"></i>Birthday</span><span class="lg"><i style="background:#2e7d32"></i>Holiday</span></div>
+  <div id="calBdays"></div>
 </div>
 
 <div id="drawOverlay">
@@ -314,12 +433,14 @@ let currentId = null;
 let delArmed = false;
 
 function normalize(s) {
-  if (!s || !Array.isArray(s.notes) || !Array.isArray(s.tabs)) return { tabs: ['Personal', 'Business', 'Brightwood'], notes: [], updatedAt: 0 };
+  if (!s || !Array.isArray(s.notes) || !Array.isArray(s.tabs)) return { tabs: ['Personal', 'Business', 'Brightwood'], notes: [], birthdays: [], updatedAt: 0 };
+  if (!Array.isArray(s.birthdays)) s.birthdays = [];
   s.notes.forEach(n => {
     if (!n.color) n.color = 'White';
     if (!Array.isArray(n.memos)) n.memos = [];
     if (typeof n.pinned !== 'boolean') n.pinned = false;
     if (!n.updated) n.updated = Date.now();
+    if (!n.created) n.created = n.updated;
   });
   if (!s.updatedAt) s.updatedAt = 0;
   return s;
@@ -396,13 +517,29 @@ function renderTabs() {
 /* ---------- Notes list ---------- */
 const listEl = document.getElementById('list');
 const searchEl = document.getElementById('search');
+let sortMode = 'edited'; // 'edited' | 'created-desc' | 'created-asc' | 'reminder'
+document.getElementById('sortSel').addEventListener('change', (e) => {
+  sortMode = e.target.value;
+  renderList();
+});
 function visibleNotes() {
   const q = (searchEl.value || '').toLowerCase();
   let notes = state.notes.slice();
   if (activeTab !== 'All') notes = notes.filter(n => n.tab === activeTab);
   if (q) notes = notes.filter(n =>
     (n.title || '').toLowerCase().includes(q) || plainText(n.body).toLowerCase().includes(q));
-  notes.sort((a, b) => (b.pinned - a.pinned) || (b.updated - a.updated));
+  const pinFirst = (a, b) => (b.pinned - a.pinned);
+  if (sortMode === 'reminder') {
+    notes.sort((a, b) => pinFirst(a, b) ||
+      ((a.reminder ? new Date(a.reminder).getTime() : Infinity) - (b.reminder ? new Date(b.reminder).getTime() : Infinity)) ||
+      (b.updated - a.updated));
+  } else if (sortMode === 'created-desc') {
+    notes.sort((a, b) => pinFirst(a, b) || ((b.created || b.updated) - (a.created || a.updated)));
+  } else if (sortMode === 'created-asc') {
+    notes.sort((a, b) => pinFirst(a, b) || ((a.created || a.updated) - (b.created || b.updated)));
+  } else {
+    notes.sort((a, b) => pinFirst(a, b) || (b.updated - a.updated));
+  }
   return notes;
 }
 function renderList() {
@@ -432,7 +569,7 @@ document.getElementById('newBtn').onclick = () => {
   const n = {
     id: uid(),
     tab: activeTab === 'All' ? (state.tabs[0] || 'Personal') : activeTab,
-    title: '', body: '', pinned: false, updated: Date.now(),
+    title: '', body: '', pinned: false, updated: Date.now(), created: Date.now(),
     color: 'White', reminder: null, reminderFired: false, memos: []
   };
   state.notes.push(n);
@@ -510,6 +647,7 @@ function openNote(id) {
   edTab.value = n.tab || state.tabs[0];
   edTitle.value = n.title || '';
   edBody.innerHTML = n.body || '';
+  normalizeChecklist();
   edDate.textContent = 'Last edited ' + fmtDate(n.updated);
   edRemind.value = n.reminder ? n.reminder.slice(0, 16) : '';
   editor.style.background = colorBg(n.color);
@@ -537,7 +675,7 @@ function saveCurrent() {
   save();
 }
 edTitle.addEventListener('input', saveCurrent);
-edBody.addEventListener('input', saveCurrent);
+edBody.addEventListener('input', () => { normalizeChecklist(); saveCurrent(); });
 edTab.addEventListener('change', saveCurrent);
 edRemind.addEventListener('change', () => {
   const n = currentNote();
@@ -591,13 +729,44 @@ document.getElementById('shareBtn').onclick = async () => {
   } else { alert('Sharing is not available in this browser.'); }
 };
 
-/* Checklist: tap a box to tick it off */
+/* Checklist: ONLY a tap on the little box ticks a line off — or unticks
+   it again. Tapping the words just puts your cursor there so you can
+   edit the line. The box is a real element (not a drawn shape), so the
+   tap always lands on something that can be tapped. */
+function normalizeChecklist() {
+  edBody.querySelectorAll('ul.checklist li').forEach(li => {
+    if (li.getAttribute('data-checked') !== 'true') li.setAttribute('data-checked', 'false');
+    let box = li.querySelector('.box');
+    if (!box) {
+      box = document.createElement('span');
+      box.className = 'box';
+      box.setAttribute('contenteditable', 'false');
+      li.insertBefore(box, li.firstChild);
+    } else if (box !== li.firstChild) {
+      li.insertBefore(box, li.firstChild);
+    }
+    /* Wrap any bare words in the line in .txt so the strike-through
+       only crosses the words, never the box. */
+    const loose = Array.from(li.childNodes).filter(nd =>
+      nd !== box && !(nd.nodeType === 1 && nd.classList && nd.classList.contains('txt')));
+    if (loose.length) {
+      let txt = li.querySelector('.txt');
+      if (!txt) {
+        txt = document.createElement('span');
+        txt.className = 'txt';
+        li.insertBefore(txt, loose[0]);
+      }
+      loose.forEach(nd => txt.appendChild(nd));
+    }
+  });
+}
 edBody.addEventListener('click', (e) => {
-  const li = e.target.closest('li');
-  if (li && li.parentElement && li.parentElement.classList.contains('checklist')) {
-    li.setAttribute('data-checked', li.getAttribute('data-checked') === 'true' ? 'false' : 'true');
-    saveCurrent();
-  }
+  const box = e.target.closest('.box');
+  if (!box) return;
+  const li = box.closest('li');
+  if (!li || !li.parentElement || !li.parentElement.classList.contains('checklist')) return;
+  li.setAttribute('data-checked', li.getAttribute('data-checked') === 'true' ? 'false' : 'true');
+  saveCurrent();
 });
 
 /* Insert HTML at the caret. Uses execCommand (works in every mobile
@@ -678,7 +847,8 @@ document.getElementById('tTextColor').onclick = (e) => toggleFmt('fore', e.curre
 fmtPalette.addEventListener('mousedown', (e) => { if (e.target.closest('button')) e.preventDefault(); });
 
 document.getElementById('tCheck').onclick = () => {
-  insertHTMLAtCaret('<ul class="checklist"><li data-checked="false">&nbsp;</li></ul>');
+  insertHTMLAtCaret('<ul class="checklist"><li data-checked="false"><span class="box" contenteditable="false"></span><span class="txt">&nbsp;</span></li></ul>');
+  normalizeChecklist();
 };
 
 document.getElementById('tTable').onclick = () => {
@@ -937,7 +1107,10 @@ function checkReminders() {
     n.reminderFired = true;
     changed = true;
     if ('Notification' in window && Notification.permission === 'granted') {
-      try { new Notification('⏰ Reminder', { body: n.title || 'Your note' }); } catch (e) {}
+      try {
+        const note = new Notification('⏰ Reminder', { body: n.title || 'Your note', tag: n.id });
+        note.onclick = () => { window.focus(); openNote(n.id); };
+      } catch (e) {}
     }
   });
   if (changed) { save(); renderList(); }
@@ -957,6 +1130,200 @@ function checkReminders() {
   }
 }
 setInterval(checkReminders, 60000);
+
+/* ---------- Reminder notifications (the bell) ---------- */
+const bellBtn = document.getElementById('bellBtn');
+function refreshBell() {
+  if (!('Notification' in window)) { bellBtn.textContent = '🔕'; return; }
+  bellBtn.textContent = Notification.permission === 'granted' ? '🔔' : '🔕';
+}
+bellBtn.onclick = () => {
+  if (!('Notification' in window)) {
+    alert('This browser cannot show reminder notifications. Try Chrome on your phone.');
+    return;
+  }
+  if (Notification.permission === 'granted') {
+    alert('Notifications are ON — reminders will pop up while the app is open or running in the background.');
+    return;
+  }
+  if (Notification.permission === 'denied') {
+    alert('Notifications are blocked for this app. In your phone settings, allow notifications for this site, then tap the bell again.');
+    return;
+  }
+  Notification.requestPermission().then((p) => {
+    refreshBell();
+    alert(p === 'granted'
+      ? 'Notifications are ON — reminders will pop up while the app is open or running in the background.'
+      : 'Notifications are off. You can turn them on later by tapping the bell.');
+  }).catch(() => {});
+};
+refreshBell();
+document.addEventListener('visibilitychange', () => { if (!document.hidden) checkReminders(); });
+
+/* ---------- Calendar: reminders, birthdays & holidays ---------- */
+const calOverlay = document.getElementById('calOverlay');
+const calGrid = document.getElementById('calGrid');
+const calTitle = document.getElementById('calTitle');
+const calDayEl = document.getElementById('calDay');
+const bdayForm = document.getElementById('bdayForm');
+let calYear = new Date().getFullYear();
+let calMonth = new Date().getMonth();
+let calSelected = null; // 'YYYY-MM-DD'
+
+function nthWeekday(year, month, weekday, n) {
+  const d = new Date(year, month, 1);
+  let count = 0;
+  while (d.getMonth() === month) {
+    if (d.getDay() === weekday) { count++; if (count === n) return d.getDate(); }
+    d.setDate(d.getDate() + 1);
+  }
+  return 1;
+}
+function lastWeekday(year, month, weekday) {
+  const d = new Date(year, month + 1, 0);
+  while (d.getDay() !== weekday) d.setDate(d.getDate() - 1);
+  return d.getDate();
+}
+const EASTER = { 2026: [4, 5], 2027: [3, 28], 2028: [4, 16] };
+const _holCache = {};
+function holidaysFor(year) {
+  if (_holCache[year]) return _holCache[year];
+  const h = {};
+  const add = (m, d, name) => { h[(m + 1) + '-' + d] = name; };
+  add(0, 1, "New Year's Day");
+  add(0, nthWeekday(year, 0, 1, 3), 'Martin Luther King Jr. Day');
+  add(1, nthWeekday(year, 1, 1, 3), "Presidents' Day");
+  add(4, lastWeekday(year, 4, 1), 'Memorial Day');
+  add(5, 19, 'Juneteenth');
+  add(6, 4, 'Independence Day');
+  add(8, nthWeekday(year, 8, 1, 1), 'Labor Day');
+  add(9, nthWeekday(year, 9, 1, 2), 'Columbus Day');
+  add(10, 11, 'Veterans Day');
+  add(10, nthWeekday(year, 10, 4, 4), 'Thanksgiving');
+  add(11, 25, 'Christmas Day');
+  if (EASTER[year]) add(EASTER[year][0], EASTER[year][1], 'Easter Sunday');
+  _holCache[year] = h;
+  return h;
+}
+function dayKey(y, m, d) {
+  return y + '-' + String(m + 1).padStart(2, '0') + '-' + String(d).padStart(2, '0');
+}
+function eventsOn(y, m, d) {
+  const out = { reminders: [], birthdays: [], holiday: null };
+  state.notes.forEach(n => {
+    if (!n.reminder) return;
+    const rd = new Date(n.reminder);
+    if (rd.getFullYear() === y && rd.getMonth() === m && rd.getDate() === d) out.reminders.push(n);
+  });
+  (state.birthdays || []).forEach(b => {
+    if (b.month === m && b.day === d) out.birthdays.push(b);
+  });
+  out.holiday = holidaysFor(y)[(m + 1) + '-' + d] || null;
+  return out;
+}
+function renderCal() {
+  const first = new Date(calYear, calMonth, 1);
+  const daysInMonth = new Date(calYear, calMonth + 1, 0).getDate();
+  const today = new Date();
+  calTitle.textContent = first.toLocaleDateString([], { month: 'long', year: 'numeric' });
+  let html = '<div class="cal-week">';
+  ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].forEach(w => { html += '<span>' + w + '</span>'; });
+  html += '</div><div class="cal-days">';
+  for (let i = 0; i < first.getDay(); i++) html += '<span class="cal-blank"></span>';
+  for (let d = 1; d <= daysInMonth; d++) {
+    const ev = eventsOn(calYear, calMonth, d);
+    const key = dayKey(calYear, calMonth, d);
+    const isToday = today.getFullYear() === calYear && today.getMonth() === calMonth && today.getDate() === d;
+    const isSel = calSelected === key;
+    let dots = '';
+    if (ev.reminders.length) dots += '<i style="background:#5b2a86"></i>';
+    if (ev.birthdays.length) dots += '<i style="background:#e75480"></i>';
+    if (ev.holiday) dots += '<i style="background:#2e7d32"></i>';
+    html += '<button class="cal-cell' + (isToday ? ' today' : '') + (isSel ? ' sel' : '') +
+      '" data-day="' + d + '">' + d + '<span class="dots">' + dots + '</span></button>';
+  }
+  html += '</div>';
+  calGrid.innerHTML = html;
+  calGrid.querySelectorAll('.cal-cell').forEach(c => {
+    c.onclick = () => { calSelected = dayKey(calYear, calMonth, parseInt(c.dataset.day, 10)); renderCal(); renderCalDay(); };
+  });
+  renderCalBdays();
+}
+function renderCalDay() {
+  if (!calSelected) { calDayEl.innerHTML = '<div class="cal-none">Tap a day to see what is on it.</div>'; return; }
+  const parts = calSelected.split('-').map(Number);
+  const ev = eventsOn(parts[0], parts[1] - 1, parts[2]);
+  const dateStr = new Date(parts[0], parts[1] - 1, parts[2]).toLocaleDateString([], { weekday: 'long', month: 'long', day: 'numeric' });
+  let html = '<h4>' + esc(dateStr) + '</h4>';
+  if (ev.holiday) html += '<div class="cal-item">🎉 ' + esc(ev.holiday) + '</div>';
+  ev.birthdays.forEach(b => { html += '<div class="cal-item">🎂 ' + esc(b.name) + "'s birthday</div>"; });
+  ev.reminders.forEach(n => {
+    html += '<div class="cal-item cal-rem" data-id="' + n.id + '">⏰ ' + esc(n.title || 'Untitled note') +
+      ' — ' + esc(new Date(n.reminder).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })) + '</div>';
+  });
+  if (!ev.holiday && !ev.birthdays.length && !ev.reminders.length) html += '<div class="cal-none">Nothing on this day.</div>';
+  calDayEl.innerHTML = html;
+  calDayEl.querySelectorAll('.cal-rem').forEach(el => {
+    el.onclick = () => { calOverlay.classList.remove('open'); openNote(el.dataset.id); };
+  });
+}
+function renderCalBdays() {
+  const el = document.getElementById('calBdays');
+  const list = state.birthdays || [];
+  if (!list.length) { el.innerHTML = ''; return; }
+  let html = '<h4>Birthdays</h4>';
+  list.forEach(b => {
+    html += '<div class="cal-item">🎂 ' + esc(b.name) + ' — ' +
+      esc(new Date(2000, b.month, b.day).toLocaleDateString([], { month: 'long', day: 'numeric' })) +
+      ' <button class="cal-del" data-id="' + b.id + '" title="Remove birthday">✕</button></div>';
+  });
+  el.innerHTML = html;
+  el.querySelectorAll('.cal-del').forEach(btn => {
+    btn.onclick = () => {
+      state.birthdays = state.birthdays.filter(x => x.id !== btn.dataset.id);
+      save(); renderCal(); renderCalDay();
+    };
+  });
+}
+document.getElementById('calBtn').onclick = () => {
+  const t = new Date();
+  calYear = t.getFullYear(); calMonth = t.getMonth();
+  calSelected = dayKey(t.getFullYear(), t.getMonth(), t.getDate());
+  bdayForm.style.display = 'none';
+  renderCal(); renderCalDay();
+  calOverlay.classList.add('open');
+};
+document.getElementById('calClose').onclick = () => calOverlay.classList.remove('open');
+document.getElementById('calPrev').onclick = () => {
+  calMonth--; if (calMonth < 0) { calMonth = 11; calYear--; }
+  renderCal();
+};
+document.getElementById('calNext').onclick = () => {
+  calMonth++; if (calMonth > 11) { calMonth = 0; calYear++; }
+  renderCal();
+};
+document.getElementById('calToday').onclick = () => {
+  const t = new Date();
+  calYear = t.getFullYear(); calMonth = t.getMonth();
+  calSelected = dayKey(t.getFullYear(), t.getMonth(), t.getDate());
+  renderCal(); renderCalDay();
+};
+document.getElementById('calAddBday').onclick = () => {
+  bdayForm.style.display = 'flex';
+  document.getElementById('bdayName').focus();
+};
+document.getElementById('bdayCancel').onclick = () => { bdayForm.style.display = 'none'; };
+document.getElementById('bdaySave').onclick = () => {
+  const name = document.getElementById('bdayName').value.trim();
+  const dv = document.getElementById('bdayDate').value;
+  if (!name || !dv) { alert('Add a name and a date for the birthday.'); return; }
+  const parts = dv.split('-').map(Number);
+  state.birthdays.push({ id: uid(), name: name, month: parts[1] - 1, day: parts[2] });
+  document.getElementById('bdayName').value = '';
+  document.getElementById('bdayDate').value = '';
+  bdayForm.style.display = 'none';
+  save(); renderCal(); renderCalDay();
+};
 
 /* ---------- Backup & restore ---------- */
 document.getElementById('backupBtn').onclick = () => {
