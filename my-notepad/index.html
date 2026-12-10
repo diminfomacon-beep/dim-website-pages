@@ -206,6 +206,7 @@
   }
   .memo audio { flex: 1; min-width: 0; height: 36px; }
   .memo button { border: none; background: none; color: #c0392b; font-size: 18px; }
+  .memo-label { font-size: 12px; color: #666; margin: 2px 0 8px; }
 
   /* ---------- Draw overlay ---------- */
   #drawOverlay {
@@ -625,6 +626,10 @@ function renderMemos() {
   const n = currentNote();
   memosEl.innerHTML = '';
   if (!n || !n.memos.length) return;
+  const label = document.createElement('div');
+  label.className = 'memo-label';
+  label.textContent = '🎙 Voice memos in this note — tap ▶ to listen';
+  memosEl.appendChild(label);
   n.memos.forEach(m => {
     const div = document.createElement('div');
     div.className = 'memo';
@@ -969,6 +974,7 @@ const recordingBar = document.getElementById('recordingBar');
 let mediaRec = null;
 let memoChunks = [];
 let recording = false;
+let memoNoteId = null; // the note the memo belongs to — saved even if you close the note before it finishes saving
 function stopMemo() {
   recording = false;
   memoBtn.classList.remove('recording');
@@ -986,6 +992,7 @@ memoBtn.onclick = async () => {
   try {
     const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
     memoChunks = [];
+    memoNoteId = currentId;
     mediaRec = new MediaRecorder(stream);
     mediaRec.ondataavailable = (e) => { if (e.data.size) memoChunks.push(e.data); };
     mediaRec.onstop = () => {
@@ -994,10 +1001,14 @@ memoBtn.onclick = async () => {
       const blob = new Blob(memoChunks, { type: mediaRec.mimeType || 'audio/webm' });
       const reader = new FileReader();
       reader.onload = () => {
-        const n = currentNote();
+        /* Find the note by its id, not by "the note that's open" — so the
+           memo still saves if you closed the note the second you hit stop. */
+        const n = state.notes.find(x => x.id === memoNoteId);
         if (!n) return;
         n.memos.push({ id: uid(), data: reader.result, ts: Date.now() });
-        saveCurrent(); renderMemos();
+        save();
+        if (currentId === memoNoteId) renderMemos();
+        else renderList();
       };
       reader.readAsDataURL(blob);
     };
