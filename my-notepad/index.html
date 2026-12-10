@@ -980,8 +980,13 @@ function stopMemo() {
   memoBtn.classList.remove('recording');
   recordingBar.classList.remove('show');
   memoBtn.textContent = '🎙 Memo';
-  if (mediaRec && mediaRec.state !== 'inactive') { try { mediaRec.stop(); } catch (e) {} }
-  mediaRec = null;
+  if (mediaRec && mediaRec.state !== 'inactive') {
+    /* Ask for the sound recorded so far first, then stop — some phones
+       drop the sound if you only stop. */
+    try { mediaRec.requestData(); } catch (e) {}
+    try { mediaRec.stop(); } catch (e) {}
+  }
+  /* mediaRec is cleared in onstop, after the sound has been saved. */
 }
 memoBtn.onclick = async () => {
   if (recording) { stopMemo(); return; }
@@ -995,10 +1000,18 @@ memoBtn.onclick = async () => {
     memoNoteId = currentId;
     mediaRec = new MediaRecorder(stream);
     mediaRec.ondataavailable = (e) => { if (e.data.size) memoChunks.push(e.data); };
+    mediaRec.onerror = (e) => {
+      alert('The voice memo had a problem' + (e && e.error && e.error.name ? ': ' + e.error.name : '') + '. Please try again.');
+    };
     mediaRec.onstop = () => {
       stream.getTracks().forEach(t => t.stop());
-      if (!memoChunks.length) return;
-      const blob = new Blob(memoChunks, { type: mediaRec.mimeType || 'audio/webm' });
+      const mime = mediaRec.mimeType || 'audio/webm';
+      mediaRec = null;
+      if (!memoChunks.length) {
+        alert('The recording did not capture any sound. Please try again — start talking after you see the red bar.');
+        return;
+      }
+      const blob = new Blob(memoChunks, { type: mime });
       const reader = new FileReader();
       reader.onload = () => {
         /* Find the note by its id, not by "the note that's open" — so the
@@ -1010,9 +1023,13 @@ memoBtn.onclick = async () => {
         if (currentId === memoNoteId) renderMemos();
         else renderList();
       };
+      reader.onerror = () => alert('The memo could not be saved. Please try again.');
       reader.readAsDataURL(blob);
     };
-    mediaRec.start();
+    /* Collect the sound in small pieces as you talk (every 1/4 second),
+       instead of all at once when you stop — some phones lose the whole
+       recording if it is only collected at the end. */
+    mediaRec.start(250);
     recording = true;
     memoBtn.classList.add('recording');
     memoBtn.textContent = '■ Stop';
