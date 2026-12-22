@@ -193,6 +193,12 @@
   /* The strike crosses the words only: the box is absolutely positioned
      (out of flow), so the line never crosses it. */
   #edBody ul.checklist li[data-checked="true"] { color: #999; text-decoration: line-through; }
+  /* Sub-items (children) sit indented under their parent item. The level
+     lives on the line itself, so old notes and syncing are untouched. */
+  #edBody ul.checklist li[data-level="1"] { margin-left: 30px; font-size: 15px; }
+  #edBody ul.checklist li[data-level="2"] { margin-left: 60px; font-size: 15px; }
+  #edBody ul.checklist li[data-level="1"] .box,
+  #edBody ul.checklist li[data-level="2"] .box { width: 20px; height: 20px; top: 6px; }
   #listeningBar, #recordingBar {
     display: none; text-align: center; background: #fdecea; color: #c0392b;
     font-size: 14px; font-weight: 600; padding: 8px;
@@ -369,6 +375,9 @@
     <button id="tHighlight" title="Highlight text">🖍 Hi-light</button>
     <button id="tTextColor" title="Change text color">🎨 Color</button>
     <button id="tCheck" title="Add a checklist item">☑ List</button>
+    <button id="tSub" title="Add a sub-item under this line">↳ Sub</button>
+    <button id="tIndent" title="Move this line in (make it a sub-item)">⇥ In</button>
+    <button id="tOutdent" title="Move this line back out">⇤ Out</button>
     <button id="tTable" title="Insert a table">▦ Table</button>
     <button id="tAddRow" title="Add a row to the table">＋ Row</button>
     <button id="tAddCol" title="Add a column to the table">＋ Col</button>
@@ -383,7 +392,7 @@
   <div id="recordingBar">🔴 Recording memo… tap 🎙 again to stop</div>
   <div id="edBody" contenteditable="true" data-placeholder="Start writing…"></div>
   <div id="memos"></div>
-  <div class="hint">Tap only the box to tick a line off — tap the words to edit them · Voice memos are saved inside this note on your phone · Your note saves as you type.</div>
+  <div class="hint">Tap only the box to tick a line off — tap the words to edit them · ↳ Sub adds a child under a line (Enter keeps adding children, ⇤ Out brings a line back) · Voice memos are saved inside this note on your phone · Your note saves as you type.</div>
 </div>
 
 <div id="calOverlay">
@@ -745,6 +754,8 @@ document.getElementById('shareBtn').onclick = async () => {
 function normalizeChecklist() {
   edBody.querySelectorAll('ul.checklist li').forEach(li => {
     if (li.getAttribute('data-checked') !== 'true') li.setAttribute('data-checked', 'false');
+    const lvl = parseInt(li.getAttribute('data-level') || '0', 10);
+    if (!(lvl >= 0 && lvl <= 2)) li.setAttribute('data-level', '0');
     let box = li.querySelector('.box');
     if (!box) {
       box = document.createElement('span');
@@ -846,6 +857,107 @@ document.getElementById('tCheck').onclick = () => {
   insertHTMLAtCaret('<ul class="checklist"><li data-checked="false"><span class="box" contenteditable="false"></span>&nbsp;</li></ul>');
   normalizeChecklist();
 };
+
+/* Sub-items: children indented under a parent checklist line, e.g.
+   "Business social media" with TikTok / YouTube underneath it.
+   Flat list + data-level, so existing notes and Firebase sync of the
+   note body need no changes at all. */
+function checklistLineAtCursor() {
+  const sel = window.getSelection();
+  if (!sel.rangeCount) return null;
+  let node = sel.anchorNode;
+  while (node && node !== edBody) {
+    if (node.nodeName === 'LI' && node.parentElement &&
+        node.parentElement.classList.contains('checklist')) return node;
+    node = node.parentNode;
+  }
+  return null;
+}
+function lineLevel(li) {
+  const lvl = parseInt((li && li.getAttribute('data-level')) || '0', 10);
+  return (lvl >= 0 && lvl <= 2) ? lvl : 0;
+}
+function setLineLevel(li, lvl) {
+  lvl = Math.max(0, Math.min(2, lvl));
+  if (lvl === 0) li.removeAttribute('data-level');
+  else li.setAttribute('data-level', String(lvl));
+}
+function placeCaretInLine(li) {
+  edBody.focus();
+  const sel = window.getSelection();
+  try {
+    const range = document.createRange();
+    range.selectNodeContents(li);
+    range.collapse(false);
+    sel.removeAllRanges();
+    sel.addRange(range);
+  } catch (e) {}
+}
+function makeChecklistLine(level) {
+  const li = document.createElement('li');
+  li.setAttribute('data-checked', 'false');
+  setLineLevel(li, level);
+  li.innerHTML = '<span class="box" contenteditable="false"></span>&nbsp;';
+  return li;
+}
+/* ↳ Sub: new blank child directly under the line your cursor is on,
+   ready to type. Enter then keeps adding children at the same level. */
+document.getElementById('tSub').onclick = () => {
+  const li = checklistLineAtCursor();
+  if (!li) {
+    insertHTMLAtCaret('<ul class="checklist"><li data-checked="false" data-level="1"><span class="box" contenteditable="false"></span>&nbsp;</li></ul>');
+    normalizeChecklist();
+    const lines = edBody.querySelectorAll('ul.checklist li');
+    if (lines.length) placeCaretInLine(lines[lines.length - 1]);
+    return;
+  }
+  const child = makeChecklistLine(Math.min(2, lineLevel(li) + 1));
+  li.parentElement.insertBefore(child, li.nextSibling);
+  normalizeChecklist();
+  saveCurrent();
+  placeCaretInLine(child);
+};
+/* ⇥ In / ⇤ Out: move the line your cursor is on in or out. */
+document.getElementById('tIndent').onclick = () => {
+  const li = checklistLineAtCursor();
+  if (!li) { alert('Put your cursor on a checklist line first.'); return; }
+  setLineLevel(li, lineLevel(li) + 1);
+  saveCurrent();
+  placeCaretInLine(li);
+};
+document.getElementById('tOutdent').onclick = () => {
+  const li = checklistLineAtCursor();
+  if (!li) { alert('Put your cursor on a checklist line first.'); return; }
+  setLineLevel(li, lineLevel(li) - 1);
+  saveCurrent();
+  placeCaretInLine(li);
+};
+/* Enter inside a checklist: the new line keeps the same level (children
+   keep coming as children) and starts unticked. Enter on an empty
+   child brings it back out one level instead of adding another. */
+edBody.addEventListener('keydown', (e) => {
+  if (e.key !== 'Enter') return;
+  const li = checklistLineAtCursor();
+  if (!li) return;
+  const level = lineLevel(li);
+  const text = (li.textContent || '').replace(/\u00a0/g, ' ').trim();
+  if (!text && level > 0) {
+    e.preventDefault();
+    setLineLevel(li, level - 1);
+    saveCurrent();
+    placeCaretInLine(li);
+    return;
+  }
+  setTimeout(() => {
+    const now = checklistLineAtCursor();
+    if (now && now !== li) {
+      setLineLevel(now, level);
+      now.setAttribute('data-checked', 'false');
+      normalizeChecklist();
+      saveCurrent();
+    }
+  }, 0);
+});
 
 document.getElementById('tTable').onclick = () => {
   insertHTMLAtCaret('<table><tr><th>&nbsp;</th><th>&nbsp;</th></tr><tr><td>&nbsp;</td><td>&nbsp;</td></tr><tr><td>&nbsp;</td><td>&nbsp;</td></tr></table>');
