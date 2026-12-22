@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <link rel="apple-touch-icon" href="../apple-touch-icon.png"><link rel="icon" type="image/png" href="../favicon.png"><link rel="manifest" href="../manifest.json"><meta name="theme-color" content="#07122e"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Business Dashboard">
-<title>Request Reader — Business Dashboard</title>
+<title>Request Reader + Gift Ideas — Business Dashboard</title>
 <style>
   :root{--bg:#fffefb;--card:#fff;--ink:#1b2a25;--muted:#54665e;--faint:#7c8d85;
     --teal:#0e4d42;--teal-soft:#e3efe9;--amber:#b45309;--amber-bg:#fef3c7;
@@ -187,21 +187,46 @@ input,select,textarea{background:#fff;color:#111}
 a{color:#7dd3fc}.res-grid a{color:#7dd3fc}
 .back-dash{display:inline-block;margin:14px 0 0;background:linear-gradient(135deg,#063b4d,#b45309);color:#fff!important;font-weight:800;text-decoration:none;border:2px solid #ffd84d;border-radius:999px;padding:10px 18px}
 @media print{body{background:#fff;color:#000}.site-head,.back-dash{display:none!important}.card,.tpl,.tier{background:#fff;color:#000}}
+
+  /* gift idea cards */
+  .cg-card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:18px 20px;margin-bottom:14px}
+  .cg-top{display:flex;align-items:flex-start;gap:12px}
+  .cg-num{flex:0 0 30px;height:30px;border-radius:50%;background:var(--gold);color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center;font-size:1rem;margin-top:2px}
+  .cg-title{font-weight:800;color:var(--teal);font-size:1.1rem}
+  .cg-prod{color:var(--muted);font-size:.92rem}
+  .cg-badge{margin-left:auto;font-size:.78rem;font-weight:800;border-radius:999px;padding:4px 10px;background:var(--teal-soft);color:var(--teal);white-space:nowrap}
+  .cg-badge.cg-fits{background:#dcfce7;color:#166534}
+  .cg-badge.cg-over{background:var(--amber-bg);color:var(--amber)}
+  .cg-why{color:var(--ink);margin:10px 0 8px}
+  .cg-row{color:var(--muted);font-size:.95rem;margin-bottom:6px}
+  .cg-row b{color:var(--teal)}
+  .cg-total{font-size:.95rem;margin:6px 0}
+  .cg-note{color:var(--muted);font-size:.9rem;margin-bottom:4px}
+  .cg-say{background:var(--teal-soft);border-radius:12px;padding:12px 14px;font-size:.95rem;margin:10px 0}
+  .cg-say b{color:var(--teal)}
+  .cg-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+  textarea{width:100%;padding:13px 16px;border:1.5px solid var(--line);border-radius:12px;font-size:1rem;font-family:inherit;background:#fff;color:var(--ink)}
+  textarea:focus{outline:2px solid var(--teal);border-color:var(--teal)}
+  select{padding:11px 12px;border:1.5px solid var(--line);border-radius:10px;font-family:inherit;font-size:.95rem;background:#fff;color:var(--ink);max-width:100%}
+
+.firestore-link{display:inline-block;margin:6px 8px 0 0;background:linear-gradient(135deg,#0e7c86,#ff7b00);color:#fff!important;font-weight:800;text-decoration:none;border:2px solid #ffd84d;border-radius:999px;padding:10px 18px}
+.jump-gift{display:inline-block;margin:6px 0 0;color:#ffd84d;font-weight:800}
 </style><style id="form-contrast-fix">input:not([type="checkbox"]):not([type="radio"]),select,textarea{background:#fff!important;color:#111!important;-webkit-text-fill-color:#111!important;caret-color:#111}input::placeholder,textarea::placeholder{color:#5b6472!important;-webkit-text-fill-color:#5b6472!important;opacity:1}option{color:#111;background:#fff}[contenteditable="true"]{caret-color:#b45309}</style><style id="form-label-contrast">label,.ord-form label{color:#ffd84d!important}.sub,.sec-note,.ord-detail,.count,.prod-meta,.hub-card span,.cg-prod,.cg-row,.cg-note,.tier .host,.step-body .small,.form-row .f-get,.svc .svc-sub,.tpl-head .tag{color:#c7d2e8!important}</style></head>
 <body>
-<div class="site-head"><div class="bar"><a class="brand" href="../dashboard/"><span class="brand-logo logo-bg"></span> Business Dashboard</a><button class="nav-toggle" type="button" aria-label="Open menu" onclick="toggleMenu(this)">&#9776;</button></div><div class="menu" id="siteMenu"><a href="../dashboard/">← Business Dashboard<span>Back to all tools</span></a><a href="../notes/">Notes<span>Jot it down, find it later</span></a><a href="../workflow/">Workflow<span>How things work, step by step</span></a><a href="../catalog/">Master Catalog<span>Every product & service, with prices</span></a><a href="../orders/">Order Tracker<span>What you owe, to who, and is it done?</span></a><a href="../request-templates/">Request Templates<span>Quotes & replies to send customers</span></a><a href="../email-templates/">Email Templates<span>Ready-to-send emails</span></a><a href="../social/">Social Captions<span>Ready-to-post Instagram & TikTok captions</span></a><a href="../social-plan/">Social Media Plan<span>When we post, where, and who does what</span></a><a href="../checklist/">New Product Checklist<span>Adding a product? Don't miss a step</span></a><a href="../reader/" class="active">Request Reader<span>Paste a request, read it plainly</span></a><a href="../concepts/">Gift Ideas<span>Gift ideas from a request</span></a><a href="../audit/">Website Audit<span>Check the store, page by page</span></a><a href="../resources/">Resources<span>Links, prices & checklists</span></a></div></div>
+<div class="site-head"><div class="bar"><a class="brand" href="../dashboard/"><span class="brand-logo logo-bg"></span> Business Dashboard</a><button class="nav-toggle" type="button" aria-label="Open menu" onclick="toggleMenu(this)">&#9776;</button></div><div class="menu" id="siteMenu"><a href="../dashboard/">← Business Dashboard<span>Back to all tools</span></a><a href="../notes/">Notes<span>Jot it down, find it later</span></a><a href="../workflow/">QR Workflow<span>QR Gift Experience, step by step</span></a><a href="../catalog/">Master Catalog<span>Every product & service, with prices</span></a><a href="../orders/">Order Tracker<span>What you owe, to who, and is it done?</span></a><a href="../request-templates/">Request Templates<span>Quotes & replies to send customers</span></a><a href="../email-templates/">Email Templates<span>Ready-to-send emails</span></a><a href="../social/">Social Captions<span>Ready-to-post Instagram & TikTok captions</span></a><a href="../social-plan/">Social Media Plan<span>When we post, where, and who does what</span></a><a href="../checklist/">New Product Checklist<span>Adding a product? Don't miss a step</span></a><a href="../reader/" class="active">Request Reader + Gift Ideas<span>Paste a request, read it plainly, make gift ideas</span></a><a href="../audit/">Website Audit<span>Check the store, page by page</span></a><a href="../resources/">Resources<span>Links, prices & checklists</span></a></div></div>
 <div class="wrap">
 <a class="back-dash" href="../dashboard/">← Business Dashboard</a>
 
 <header class="page">
   <p class="kicker">Form requests</p>
   <h1>Request Reader</h1>
-  <p class="sub">Paste the details from the database and read them in plain words. No more field names and brackets.</p>
+  <p class="sub">Paste the details from the database and read them in plain words. No more field names and brackets. Gift Ideas is on this same page, below.</p>
+  <p><a class="firestore-link" href="https://console.firebase.google.com/project/gift-planning-form/firestore" target="_blank" rel="noopener">🗄️ Open Firestore Database ↗</a> <a class="jump-gift" href="#gift-ideas">↓ Gift Ideas</a></p>
 </header>
 
 <section>
   <h2>Paste the details</h2>
-  <p class="sec-note">Copy the request from the Database (Firestore) — the link is on the Resources page — then paste it in the box below.</p>
+  <p class="sec-note">Tap <b>Open Firestore Database</b> above, copy the request, then paste it in the box below.</p>
   <textarea id="pasteBox" rows="8" placeholder="Paste the Firestore details here..."></textarea>
   <div class="btn-row">
     <button class="btn" onclick="readPaste()">Read it</button>
@@ -233,7 +258,36 @@ a{color:#7dd3fc}.res-grid a{color:#7dd3fc}
     <button class="btn ghost" onclick="clearSaved()">Clear all</button>
   </div>
 </section>
-<footer><p>D.I.M. Bright Ideas LLC &middot; Internal reader</p></footer>
+<header class="page" id="gift-ideas">
+  <p class="kicker">Gift planning</p>
+  <h1>Gift Ideas</h1>
+  <p class="sub">Turn a request into 3&ndash;5 gift ideas to show the customer &mdash; the product, the design, the words, and the price.</p>
+</header>
+
+<section>
+  <h2>Start from a request</h2>
+  <p class="sec-note">Paste the details from the database, pick a request you already saved above, or tap “Make gift ideas” on a request you just read.</p>
+  <textarea id="cgPaste" rows="6" placeholder="Paste the Firestore details here..."></textarea>
+  <div class="btn-row">
+    <button class="btn" onclick="cgFromPaste()">Make gift ideas</button>
+    <button class="btn ghost" onclick="cgClear()">Clear</button>
+  </div>
+  <div class="btn-row">
+    <select id="cgSaved" onchange="cgFromSaved()"><option value="">— or pick a saved request —</option></select>
+  </div>
+  <p class="count" id="cgMsg"></p>
+</section>
+
+<section id="cgOut" style="display:none">
+  <h2 id="cgTitle">Gift ideas</h2>
+  <p class="sec-note" id="cgSub"></p>
+  <div id="cgList"></div>
+  <div class="btn-row">
+    <button class="btn" onclick="dimCopyAll(this)">Copy all ideas</button>
+  </div>
+  <p class="sec-note">Prices are live from the Price List sheet. Check the Master Catalog for every option. The $20 gift planning fee applies to the purchase.</p>
+</section>
+<footer><p>D.I.M. Bright Ideas LLC &middot; Internal reader + gift ideas</p></footer>
 
 </div>
 
@@ -563,7 +617,15 @@ function makeIdeas() {
   try {
     localStorage.setItem('dim_concepts_input_v1', JSON.stringify({ form: currentParsed.form, fields: currentParsed.fields }));
   } catch(e) {}
-  location.href = '../concepts/';
+  /* Gift Ideas is on this same page now — generate below, no page change. */
+  if (typeof dimNormalize === 'function' && typeof cgShow === 'function') {
+    try { localStorage.removeItem('dim_concepts_input_v1'); } catch(e) {}
+    var ans = dimNormalize(currentParsed.fields || []);
+    document.getElementById('cgMsg').textContent = (currentParsed.form || ans.form) + ' — from the Request Reader above.';
+    cgShow(ans);
+  } else {
+    document.getElementById('gift-ideas').scrollIntoView({ behavior:'smooth', block:'start' });
+  }
 }
 function copyReadable() {
   if (!currentParsed) return;
@@ -595,6 +657,7 @@ function saveCurrent() {
   });
   rdSave(list);
   renderSaved();
+  if (typeof cgLoadSaved === 'function') cgLoadSaved();
   var b = document.querySelector('button[onclick="saveCurrent()"]');
   if (b) { b.textContent = 'Saved!'; setTimeout(function(){ b.textContent = 'Save to list'; }, 1800); }
 }
@@ -622,11 +685,13 @@ function deleteSaved(id) {
   if (!confirm('Delete this saved request?')) return;
   rdSave(rdLoad().filter(function (x) { return x.id !== id; }));
   renderSaved();
+  if (typeof cgLoadSaved === 'function') cgLoadSaved();
 }
 function clearSaved() {
   if (!confirm('Delete all saved requests?')) return;
   localStorage.removeItem(RD_KEY);
   renderSaved();
+  if (typeof cgLoadSaved === 'function') cgLoadSaved();
 }
 function exportSavedCSV() {
   var list = rdLoad();
@@ -653,5 +718,77 @@ document.addEventListener('DOMContentLoaded', function(){ renderSaved(); });
 
 </script>
 
+<script src="../concepts.js"></script>
+<script src="../dashboard/live-products.js"></script>
+<script>DIM_liveDimProducts(document.getElementById("cgMsg"));</script>
+<script>
+function cgLoadSaved(){
+  var sel = document.getElementById('cgSaved');
+  var list = [];
+  try { list = JSON.parse(localStorage.getItem(DIM_RD_KEY) || '[]'); } catch(e) {}
+  sel.innerHTML = '<option value="">— or pick a saved request —</option>' +
+    list.map(function(it){ return '<option value="' + it.id + '">' + dimEsc(it.title) + ' (' + dimEsc(it.form) + ')</option>'; }).join('');
+}
+function cgShow(ans){
+  dimCurrentAns = ans;
+  var list = dimBuildConcepts(ans);
+  dimCurrentList = list;
+  var who = ans.recipientName || ans.companyName || ans.customerName || '';
+  var title = ans.corporate ? 'Gift ideas for ' + (ans.companyName || 'this company') : 'Gift ideas for ' + (who || 'this customer');
+  document.getElementById('cgTitle').textContent = title;
+  var sub = [];
+  if (ans.occasion) sub.push(ans.occasion);
+  if (ans.budget) sub.push('Budget about $' + ans.budget);
+  if (ans.deliveryDate) sub.push('Needed by ' + ans.deliveryDate);
+  if (ans.corporate && ans.quantity) sub.push(ans.quantity + ' people');
+  document.getElementById('cgSub').textContent = sub.join(' · ');
+  dimRenderConcepts(list, document.getElementById('cgList'), {});
+  document.getElementById('cgOut').style.display = 'block';
+  document.getElementById('cgOut').scrollIntoView({ behavior:'smooth', block:'start' });
+}
+function cgFromPaste(){
+  var text = document.getElementById('cgPaste').value;
+  var res = dimParseFirestoreDump(text);
+  var msg = document.getElementById('cgMsg');
+  if (!res.fields.length) { msg.textContent = (res.warnings && res.warnings[0]) || 'Nothing to read — paste the details first.'; return; }
+  var ans = dimNormalize(res.fields);
+  msg.textContent = ans.form + ' — ' + dimBuildConcepts(ans).length + ' ideas ready.';
+  cgShow(ans);
+}
+function cgFromSaved(){
+  var sel = document.getElementById('cgSaved');
+  var id = Number(sel.value);
+  if (!id) return;
+  var list = [];
+  try { list = JSON.parse(localStorage.getItem(DIM_RD_KEY) || '[]'); } catch(e) {}
+  var it = null;
+  list.forEach(function(x){ if (x.id === id) it = x; });
+  if (!it) return;
+  var ans = dimNormalize(it.fields);
+  document.getElementById('cgMsg').textContent = it.form + ' — ' + dimBuildConcepts(ans).length + ' ideas ready.';
+  cgShow(ans);
+}
+function cgClear(){
+  document.getElementById('cgPaste').value = '';
+  document.getElementById('cgMsg').textContent = '';
+  document.getElementById('cgOut').style.display = 'none';
+  document.getElementById('cgSaved').value = '';
+  dimCurrentList = [];
+}
+document.addEventListener('DOMContentLoaded', function(){
+  cgLoadSaved();
+  /* Handed over from the Request Reader: generate straight away. */
+  var raw = null;
+  try { raw = localStorage.getItem(DIM_CONCEPTS_INPUT_KEY); localStorage.removeItem(DIM_CONCEPTS_INPUT_KEY); } catch(e) {}
+  if (raw) {
+    try {
+      var saved = JSON.parse(raw);
+      var ans = dimNormalize(saved.fields || []);
+      document.getElementById('cgMsg').textContent = (saved.form || ans.form) + ' — from the Request Reader.';
+      cgShow(ans);
+    } catch(e) {}
+  }
+});
+</script>
 </body>
 </html>
