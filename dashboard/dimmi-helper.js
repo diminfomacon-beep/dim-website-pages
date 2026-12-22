@@ -51,7 +51,7 @@ function score(q,e){
 }
 function answer(q){
   var ranked=KB.map(function(e){return{e:e,s:score(q,e)}}).filter(function(r){return r.s>0}).sort(function(x,y){return y.s-x.s});
-  return ranked.slice(0,3);
+  return ranked.slice(0,1); /* internal helper: answer only what was asked, no extra tips */
 }
 /* ---- UI ---- */
 var css=document.createElement("style");
@@ -112,7 +112,6 @@ function reply(q){
     var e=r.e,html="<b>"+esc(e.t)+"</b><br>"+esc(e.a);
     if(e.u)html+='<br><a class="dimmiGo" href="'+e.u+'">'+esc(e.b||"Open")+" →</a>"+
       '<button class="dimmiShow" type="button" data-u="'+e.u+'">Show me the tile</button>';
-    if(i>0)html="<small>Also useful:</small><br>"+html;
     add("dimmiHim",html);
   });
   log.querySelectorAll(".dimmiShow").forEach(function(b){
