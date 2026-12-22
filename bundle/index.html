@@ -26,10 +26,12 @@ select{width:100%;font-size:18px;padding:16px 12px;border-radius:12px;border:2px
 </style></head><body>
 <header><h1>🎁 Bundle Builder</h1><div class="sub">Blank / custom products · <a href="../dashboard/">← Business Dashboard</a></div></header>
 <div class="wrap">
-<p class="note">Pick an item, set the quantity, then tap <b>+ Add item</b> for the next one. Grab &amp; Go and pre-designed shirts aren't in here — blanks/custom only (93 options, current website prices). Discount: 2% basic-heavy · 5% standard · 10% luxury-heavy.</p>
+<p class="note">Pick an item, set the quantity, then tap <b>+ Add item</b> for the next one. Grab &amp; Go and pre-designed shirts aren't in here — blanks/custom only (93 options, current website prices). Discount matches the website Bundle &amp; Save: 6–10 items = 10% off · 11+ items = 15% off (under 6 items, no discount).</p>
 <p class="note" id="priceStatus"></p><div id="items"></div>
 <button id="add" onclick="addItem()">+ Add item</button>
 <section class="totals">
+<p><span>Items</span><b id="units">0</b></p>
+<p class="note" id="tip" style="margin:0 0 8px"></p>
 <p><span>Retail</span><b id="retail">$0.00</b></p>
 <p><span>Discount</span><b id="disc">-$0.00 (0%)</b></p>
 <p class="big"><span>Bundle price</span><span id="total">$0.00</span></p>
@@ -66,13 +68,15 @@ function removeItem(i){rows.splice(i,1);if(!rows.length)rows=[{code:'',qty:1}];r
 function setCode(i,v){rows[i].code=v;render();}
 function setQty(i,v){rows[i].qty=Math.max(1,parseInt(v)||1);render();}
 function stepQty(i,d){rows[i].qty=Math.max(1,rows[i].qty+d);render();}
-function tier(p){return p.price>=30?'luxury':p.price<=15?'basic':'mid'}
-function totals(){let retail=0,units=0,basic=0,lux=0;
- rows.forEach(r=>{const p=byCode[r.code];if(!p)return;retail+=r.qty*p.price;units+=r.qty;
-  if(tier(p)==='basic')basic+=r.qty;if(tier(p)==='luxury')lux+=r.qty;});
- let rate=units?(lux/units>=.4?.10:basic/units>=.6?.02:.05):0;
- return{retail,rate,total:retail*(1-rate)};}
+/* Discount tiers match website bundle-widget.html exactly:
+   qualifying items (qty of priced items) <6 = 0% · 6-10 = 10% · 11+ = 15% */
+function totals(){let retail=0,units=0;
+ rows.forEach(r=>{const p=byCode[r.code];if(!p)return;retail+=r.qty*p.price;units+=r.qty;});
+ let rate=units>=11?.15:units>=6?.10:0;
+ return{retail,units,rate,total:retail*(1-rate)};}
 function calc(){const t=totals();
+ document.getElementById('units').textContent=t.units;
+ document.getElementById('tip').textContent=t.units>=11?'🚀 Maximum savings: 15% off':t.units>=6?'🔥 10% off unlocked — add '+(11-t.units)+' more for 15% off':t.units?'Add '+(6-t.units)+' more item'+(6-t.units!==1?'s':'')+' to unlock 10% off':'Add items to unlock volume discount tiers!';
  document.getElementById('retail').textContent='$'+t.retail.toFixed(2);
  document.getElementById('disc').textContent='-$'+(t.retail*t.rate).toFixed(2)+' ('+(t.rate*100)+'%)';
  document.getElementById('total').textContent='$'+t.total.toFixed(2);}
@@ -80,6 +84,7 @@ function copyManifest(){const t=totals();
  let lines=rows.filter(r=>byCode[r.code]).map(r=>{const p=byCode[r.code];
   return r.qty+' × '+p.name+' — $'+p.price.toFixed(2)+' = $'+(r.qty*p.price).toFixed(2);});
  if(!lines.length){document.getElementById('copied').textContent='Pick an item first.';return;}
+ lines.push('Items: '+t.units);
  lines.push('Retail: $'+t.retail.toFixed(2));
  lines.push('Discount: -$'+(t.retail*t.rate).toFixed(2)+' ('+(t.rate*100)+'%)');
  lines.push('Bundle price: $'+t.total.toFixed(2));
