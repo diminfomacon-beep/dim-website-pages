@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<link rel="apple-touch-icon" href="../apple-touch-icon.png"><link rel="icon" type="image/png" href="../favicon.png"><link rel="manifest" href="../manifest.json"><meta name="theme-color" content="#0e4d42"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="D.I.M. Hub">
-<title>DIM Workflow | D.I.M. Internal Hub</title>
+<link rel="apple-touch-icon" href="../apple-touch-icon.png"><link rel="icon" type="image/png" href="../favicon.png"><link rel="manifest" href="../manifest.json"><meta name="theme-color" content="#07122e"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Business Dashboard">
+<title>DIM Workflow — Business Dashboard</title>
 <style>
   :root{--bg:#fffefb;--card:#fff;--ink:#1b2a25;--muted:#54665e;--faint:#7c8d85;
     --teal:#0e4d42;--teal-soft:#e3efe9;--amber:#b45309;--amber-bg:#fef3c7;
@@ -153,10 +153,29 @@
   .ck-item.done b{text-decoration:line-through}
   footer{border-top:1px solid var(--line);padding-top:16px;color:var(--faint);font-size:.88rem;text-align:center;margin-top:30px}
 </style>
-</head>
+<style>
+/* Business Dashboard look Dec 22 2026 — navy/teal/orange, matches dashboard */
+:root{--bg:#07122e;--card:#101c42;--ink:#ffffff;--muted:#c7d2e8;--faint:#9fb3d1;--teal:#2dd4bf;--teal-soft:#164e63;--amber:#ffb020;--amber-bg:#3a2a08;--gold:#ffd84d;--line:#24506b}
+body{background:#07122e;color:#fff}
+.site-head{background:linear-gradient(135deg,#07122e,#063b4d 60%,#b45309);border-bottom:2px solid #ffd84d}
+.brand{color:#fff}.nav-toggle{background:#0e7c86}
+.menu a{color:#fff}.menu a span{color:#c7d2e8}.menu a:hover{background:#164e63}.menu a.active{background:#0e7c86;color:#fff}
+h1{background:linear-gradient(90deg,#ffe259,#ff7b00);-webkit-background-clip:text;background-clip:text;color:transparent}
+h2,.card h3,.hub-card b,.tpl-head b,.tier h3,.step-body b,.form-row .f-name{color:#ffd84d}
+.kicker{color:#ffb020}
+.card,.hub-card,.tpl,.tier,.step-body,.form-row{background:#101c42;border-color:#24506b;color:#fff}
+.tpl-head{background:#164e63}
+.copy-btn,.tab-btn{background:#101c42;color:#ffd84d;border-color:#24506b}
+.copy-btn:hover,.tab-btn:hover{background:#164e63}.tab-btn.active,.copy-btn.done{background:#0e7c86;color:#fff}
+input,select,textarea{background:#fff;color:#111}
+a{color:#7dd3fc}.res-grid a{color:#7dd3fc}
+.back-dash{display:inline-block;margin:14px 0 0;background:linear-gradient(135deg,#063b4d,#b45309);color:#fff!important;font-weight:800;text-decoration:none;border:2px solid #ffd84d;border-radius:999px;padding:10px 18px}
+@media print{body{background:#fff;color:#000}.site-head,.back-dash{display:none!important}.card,.tpl,.tier{background:#fff;color:#000}}
+</style></head>
 <body>
-<div class="site-head"><div class="bar"><a class="brand" href="../index.html"><span class="brand-logo logo-bg"></span> D.I.M. Internal Hub</a><button class="nav-toggle" type="button" aria-label="Open menu" onclick="toggleMenu(this)">&#9776;</button></div><div class="menu" id="siteMenu"><a href="../index.html">Home<span>Start here</span></a><a href="../notes/">Notes<span>Jot it down, find it later</span></a><a href="../workflow/" class="active">Workflow<span>How things work, step by step</span></a><a href="../catalog/">Master Catalog<span>Every product & service, with prices</span></a><a href="../orders/">Order Tracker<span>What you owe, to who, and is it done?</span></a><a href="../request-templates/">Request Templates<span>Quotes & replies to send customers</span></a><a href="../email-templates/">Email Templates<span>Ready-to-send emails</span></a><a href="../social/">Social Captions<span>Ready-to-post Instagram & TikTok captions</span></a><a href="../social-plan/">Social Media Plan<span>When we post, where, and who does what</span></a><a href="../checklist/">New Product Checklist<span>Adding a product? Don't miss a step</span></a><a href="../reader/">Request Reader<span>Paste a request, read it plainly</span></a><a href="../concepts/">Gift Ideas<span>Gift ideas from a request</span></a><a href="../audit/">Website Audit<span>Check the store, page by page</span></a><a href="../resources/">Resources<span>Links, prices & checklists</span></a></div></div>
+<div class="site-head"><div class="bar"><a class="brand" href="../dashboard/"><span class="brand-logo logo-bg"></span> Business Dashboard</a><button class="nav-toggle" type="button" aria-label="Open menu" onclick="toggleMenu(this)">&#9776;</button></div><div class="menu" id="siteMenu"><a href="../dashboard/">← Business Dashboard<span>Back to all tools</span></a><a href="../notes/">Notes<span>Jot it down, find it later</span></a><a href="../workflow/" class="active">Workflow<span>How things work, step by step</span></a><a href="../catalog/">Master Catalog<span>Every product & service, with prices</span></a><a href="../orders/">Order Tracker<span>What you owe, to who, and is it done?</span></a><a href="../request-templates/">Request Templates<span>Quotes & replies to send customers</span></a><a href="../email-templates/">Email Templates<span>Ready-to-send emails</span></a><a href="../social/">Social Captions<span>Ready-to-post Instagram & TikTok captions</span></a><a href="../social-plan/">Social Media Plan<span>When we post, where, and who does what</span></a><a href="../checklist/">New Product Checklist<span>Adding a product? Don't miss a step</span></a><a href="../reader/">Request Reader<span>Paste a request, read it plainly</span></a><a href="../concepts/">Gift Ideas<span>Gift ideas from a request</span></a><a href="../audit/">Website Audit<span>Check the store, page by page</span></a><a href="../resources/">Resources<span>Links, prices & checklists</span></a></div></div>
 <div class="wrap">
+<a class="back-dash" href="../dashboard/">← Business Dashboard</a>
 
 <header class="page">
   <p class="kicker">D.I.M. Bright Ideas</p>

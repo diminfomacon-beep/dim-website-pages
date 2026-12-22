@@ -57,11 +57,13 @@ function answer(q){
 var css=document.createElement("style");
 css.textContent=
 "#dimmiBtn{position:fixed;right:16px;bottom:16px;z-index:9998;display:flex;align-items:center;gap:9px;background:linear-gradient(135deg,#063b4d,#b45309);color:#fff;border:2px solid #ffd84d;border-radius:999px;padding:8px 16px 8px 8px;font:700 16px system-ui,Arial;box-shadow:0 8px 24px rgba(0,0,0,.45);cursor:pointer}"+
-"#dimmiBtn img{width:44px;height:44px;border-radius:50%;object-fit:cover}"+
+"#dimmiBtn .dimmiAvatar{width:44px;height:44px;flex:0 0 44px;border-radius:50%;overflow:hidden;display:block}"+
+"#dimmiBtn .dimmiAvatar img{width:100%;height:100%;display:block;object-fit:cover;transform:scale(1.45);transform-origin:50% 42%}"+
 "#dimmiPanel{position:fixed;right:12px;bottom:12px;z-index:9999;width:min(420px,calc(100vw - 24px));max-height:min(78vh,640px);display:none;flex-direction:column;background:#0b1738;color:#fff;border:2px solid #24506b;border-radius:20px;box-shadow:0 16px 44px rgba(0,0,0,.55);overflow:hidden;font-family:system-ui,Arial}"+
 "#dimmiPanel.open{display:flex}"+
 ".dimmiHead{display:flex;align-items:center;gap:11px;padding:12px 14px;background:linear-gradient(135deg,#07122e,#063b4d 60%,#b45309)}"+
-".dimmiHead img{width:48px;height:48px;border-radius:14px;object-fit:cover}"+
+".dimmiHead .dimmiAvatar{width:48px;height:48px;flex:0 0 48px;border-radius:50%;overflow:hidden;display:block}"+
+".dimmiHead .dimmiAvatar img{width:100%;height:100%;display:block;object-fit:cover;transform:scale(1.45);transform-origin:50% 42%}"+
 ".dimmiHead b{font-size:19px;display:block}.dimmiHead small{opacity:.9}"+
 ".dimmiX{margin-left:auto;background:rgba(255,255,255,.15);color:#fff;border:0;border-radius:10px;width:38px;height:38px;font-size:19px;cursor:pointer}"+
 "#dimmiLog{padding:13px;overflow-y:auto;display:flex;flex-direction:column;gap:10px;font-size:16px;line-height:1.45}"+
@@ -83,13 +85,13 @@ document.head.appendChild(css);
 var avatar=(document.querySelector("header img")||{}).src||"";
 var btn=document.createElement("button");btn.id="dimmiBtn";btn.type="button";
 btn.setAttribute("aria-label","Ask Dimmi, dashboard helper");
-btn.innerHTML=(avatar?'<img alt="">':"💡")+"<span>Ask Dimmi</span>";
+btn.innerHTML=(avatar?'<span class="dimmiAvatar"><img alt=""></span>':"💡")+"<span>Ask Dimmi</span>";
 if(avatar)btn.querySelector("img").src=avatar;
 
 var panel=document.createElement("section");panel.id="dimmiPanel";
 panel.setAttribute("aria-label","Dimmi dashboard helper");
 panel.innerHTML=
-'<div class="dimmiHead">'+(avatar?'<img alt="Dimmi">':"")+
+'<div class="dimmiHead">'+(avatar?'<span class="dimmiAvatar"><img alt="Dimmi"></span>':"")+
 '<div><b>Dimmi Helper</b><small>Ask me — I\'ll point you to the right tool</small></div>'+
 '<button class="dimmiX" type="button" aria-label="Close">✕</button></div>'+
 '<div id="dimmiLog"></div><div class="dimmiChips"></div>'+
