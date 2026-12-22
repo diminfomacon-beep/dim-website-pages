@@ -76,7 +76,7 @@ css.textContent=
 ".dimmiChips{display:flex;flex-wrap:wrap;gap:7px;padding:0 13px 10px}"+
 ".dimmiChip{background:#101c42;color:#fff;border:1px solid #24506b;border-radius:999px;padding:8px 12px;font-size:14px;cursor:pointer}"+
 ".dimmiBar{display:flex;gap:8px;padding:11px;border-top:1px solid #24506b;background:#08122e}"+
-"#dimmiInput{flex:1;margin:0;padding:13px;border-radius:12px;border:1px solid #24506b;background:#fff;color:#111;font-size:16px;width:auto}"+
+"#dimmiInput{flex:1;margin:0;padding:13px;border-radius:12px;border:1px solid #24506b;background:#fff;color:#111;-webkit-text-fill-color:#111;caret-color:#111;font-size:16px;width:auto}"+
 "#dimmiAsk{background:#f59e0b;color:#1a1200;border:0;border-radius:12px;padding:0 18px;font-weight:800;font-size:16px;cursor:pointer}"+
 "#dimmiMic{background:#164e63;color:#fff;border:0;border-radius:12px;padding:0 13px;font-size:18px;cursor:pointer}"+
 ".tile.dimmiGlow{outline:4px solid #ffd84d;outline-offset:3px}";
