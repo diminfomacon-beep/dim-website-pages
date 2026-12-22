@@ -1,0 +1,27 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>D.I.M. Business Dashboard</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,Arial;background:#07122e;color:#fff}
+header{padding:22px 18px;background:linear-gradient(135deg,#07122e,#3b0a6d 60%,#c2187a)}
+h1{margin:0;font-size:34px;background:linear-gradient(90deg,#ffe259,#ff7b00);-webkit-background-clip:text;color:transparent}
+.sub{opacity:.9}.wrap{max-width:1100px;margin:auto;padding:16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
+.card{background:#101c42;border:1px solid #2b3f7d;border-radius:16px;padding:16px}
+.card h2{margin:0 0 10px;color:#ffd84d}.card a{display:block;color:#fff;text-decoration:none;background:#1a2a5e;padding:10px;border-radius:10px;margin:7px 0}
+.card a:hover{background:#273b7d}.note{background:#fff3cd;color:#333;padding:12px;border-radius:12px;margin:14px 0}
+input,select{width:100%;padding:11px;border-radius:10px;border:0;margin:6px 0}
+.row{display:flex;gap:8px;align-items:center;background:#1a2a5e;padding:9px;border-radius:10px;margin:6px 0}
+.row b{flex:1}.row input{width:64px;margin:0}.total{font-size:22px;color:#7CFC9A;font-weight:800}
+button{background:#ff2e88;color:#fff;border:0;padding:12px 16px;border-radius:10px;font-weight:700;cursor:pointer}
+small{opacity:.85}
+</style></head><body>
+<header><h1>Business Dashboard</h1><div class="sub">D.I.M. Bright Ideas — everything business, one place. <b>First version — old tools still live, nothing deleted.</b></div></header>
+<div class="wrap">
+<div class="note"><b>One login plan:</b> sign in once with Google at the dashboard. Notes, Blueprint, Bundle, Finance, Specs &amp; Payroll then save to that one account and follow you phone ↔ computer. Today they are split across 3 Firebase projects + this-device-only storage — migration copies data over, old copies stay as backup until you say delete.</div>
+<div class="grid">
+<section class="card"><h2>☀️ Today</h2><a href="https://diminfomacon-beep.github.io/dim-website-pages/orders/">Order Tracker</a><a href="https://diminfomacon-beep.github.io/dim-website-pages/notes/">Notes</a><a href="https://diminfomacon-beep.github.io/dim-website-pages/audit/">Website Audit</a><a href="https://diminfomacon-beep.github.io/dim-website-pages/social-plan/">Social Plan</a></section>
+<section class="card"><h2>🛍️ Sell</h2><a href="../bundle/">Bundle Builder (website prices)</a><a href="https://diminfomacon-beep.github.io/pos/">POS</a><a href="https://diminfomacon-beep.github.io/dim-website-pages/catalog/">Master Catalog</a><a href="https://diminfomacon-beep.github.io/dim-website-pages/concepts/">Gift Ideas</a><a href="https://diminfomacon-beep.github.io/dim-website-pages/resources/">Resources &amp; barcode sheets</a></section>
+<section class="card"><h2>🛠️ Make</h2><a href="https://diminfomacon-beep.github.io/my-finance-app/">Price Calculator · Materials · Press Specs</a><a href="https://diminfomacon-beep.github.io/dim-website-pages/checklist/">New Product Checklist</a><a href="https://diminfomacon-beep.github.io/dim-website-pages/workflow/">Workflow</a><a href="https://diminfomacon-beep.github.io/dim-website-pages/reader/">Request Reader</a></section>
+<section class="card"><h2>💰 Money</h2><a href="https://diminfomacon-beep.github.io/trading-dashboard/billapp/index.html">Bill App</a><a href="https://diminfomacon-beep.github.io/my-finance-app/payroll/">Payroll (rebuild later — see plan)</a><small>Finance Orders list: dropping it, per Dana. Hub Order Tracker stays the one orders list.</small></section>
+<section class="card"><h2>🗺️ Plan</h2><a href="https://diminfomacon-beep.github.io/my-finance-app/blueprint/index">Blueprint (to revise &amp; move in)</a><a href="https://diminfomacon-beep.github.io/dim-website-pages/request-templates/">Request Templates</a><a href="https://diminfomacon-beep.github.io/dim-website-pages/email-templates/">Email Templates</a><a href="https://diminfomacon-beep.github.io/dim-website-pages/social/">Social Captions</a></section>
+</div></body></html>
