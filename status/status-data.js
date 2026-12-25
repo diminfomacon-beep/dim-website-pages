@@ -60,6 +60,30 @@ const STATUS = {
   {when:"Wed Dec 30", what:"💬 Elfsight usage check"},
   {when:"Wed Jan 6", what:"🚀 Brightwood launch"},
   {when:"Mon Jan 11", what:"🎙️ Cancel ElevenLabs"},
-  {when:"Fri Apr 1", what:"🏛️ GA Annual Registration due"}
+  {when:"Thu Apr 1", what:"🏛️ GA Annual Registration due"}
+ ]
+,
+ calendar:[
+  {date:"2026-12-26",icon:"🔐",what:"Dashboard login + sync session",who:"Both",note:"Confirm — resting this weekend"},
+  {date:"2026-12-30",icon:"💬",what:"Elfsight Dimmi usage check",who:"Muse",note:"Dashboard only, no test messages"},
+  {date:"2027-01-01",icon:"🎉",what:"New Year greeting 9 AM • shop closed",who:"Muse"},
+  {date:"2027-01-06",icon:"🚀",what:"Brightwood print launch",who:"Both"},
+  {date:"2027-01-11",icon:"🎙️",what:"Cancel ElevenLabs",who:"Dana",note:"Renews Jan 13 at $22 if not cancelled"},
+  {date:"2027-01-15",icon:"📚",what:"Ingram: submit Little Hearts, Big Feelings",who:"Both"},
+  {date:"2027-02-01",icon:"📚",what:"Ingram: submit Little Steps Big Skills",who:"Both"},
+  {date:"2027-02-15",icon:"🚀",what:"Little Hearts launch (mid-Feb)",who:"Both"},
+  {date:"2027-03-01",icon:"📚",what:"Ingram: submit Curious Little Minds",who:"Both"},
+  {date:"2027-03-15",icon:"🚀",what:"Little Steps launch (mid-Mar)",who:"Both"},
+  {date:"2027-04-01",icon:"🏛️",what:"GA Annual Registration due + submit Little Learning Tools",who:"Both"},
+  {date:"2027-04-15",icon:"🚀",what:"Curious Little Minds launch (mid-Apr)",who:"Both"},
+  {date:"2027-05-15",icon:"📚",what:"Ingram: submit My Voice, My World + Learning Tools launch (mid-May)",who:"Both"},
+  {date:"2027-06-01",icon:"🚀",what:"My Voice, My World launch (June)",who:"Both"}
+ ],
+ recurring:[
+  {when:"Daily 6:00 AM",icon:"🌐",what:"Store live-page check",who:"Muse",note:"Silent unless something's wrong"},
+  {when:"Daily ~7:00 AM",icon:"📊",what:"Status Board + summary cards update",who:"Muse"},
+  {when:"Daily ~9:53 AM",icon:"🎬",what:"Google Flow credits reminder",who:"Muse"},
+  {when:"Mondays ~8:13 AM",icon:"📱",what:"Weekly social post draft for approval",who:"Both"},
+  {when:"Every 2 weeks",icon:"🏷️",what:"Supplier closeout check",who:"Muse"}
  ]
 };

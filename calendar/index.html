@@ -1,0 +1,49 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Calendar — D.I.M. Bright Ideas</title><meta name="theme-color" content="#07122e">
+<style>*{box-sizing:border-box}body{margin:0;font-family:system-ui,Arial;background:#07122e;color:#fff}
+header{padding:18px 16px;background:linear-gradient(135deg,#07122e,#063b4d 60%,#b45309)}
+.back{display:inline-block;background:#0e7490;color:#fff;text-decoration:none;font-weight:800;padding:9px 14px;border-radius:999px;margin-bottom:12px}
+h1{margin:0;font-size:34px;background:linear-gradient(90deg,#ffe259,#ff7b00);-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{color:#c7d2e8;margin-top:4px}.wrap{max-width:1100px;margin:auto;padding:16px 14px 60px}
+h2{color:#ffd84d;margin:26px 0 10px;font-size:24px}
+.legend{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}.chip{padding:6px 12px;border-radius:999px;font-weight:800;font-size:13px}
+.muse{background:#0e7490}.dana{background:#ea580c}.both{background:#f59e0b;color:#111}
+.months{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px}
+.month{background:#101c42;border:1px solid #24506b;border-radius:20px;padding:16px}
+.month h3{margin:0 0 10px;color:#7dd3fc}
+.dow,.days{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}
+.dow{color:#94a3b8;font-size:11px;font-weight:800}.day{min-height:42px;background:#0b1738;border-radius:10px;padding:4px 2px;font-size:13px}
+.day.empty{background:transparent}.day.today{outline:2px solid #ffe259}.day.has{background:#134e4a;border:1px solid #2dd4bf;font-weight:900}
+.day .dots{display:block;font-size:15px;line-height:1}
+.list{display:grid;gap:10px}.ev{display:flex;gap:12px;background:#101c42;border:1px solid #24506b;border-left:8px solid #f59e0b;border-radius:16px;padding:14px;align-items:center}
+.ev .ic{font-size:30px}.ev b{font-size:17px}.when{color:#ffd84d;font-weight:900;white-space:nowrap}.note{color:#c7d2e8;font-size:14px}
+.who{margin-left:auto;flex:none}
+@media(max-width:520px){h1{font-size:29px}.ev{flex-wrap:wrap}.who{margin-left:0}}
+</style></head><body>
+<header><a class="back" href="../dashboard/">← Business Dashboard</a><h1>📅 Calendar</h1><div class="sub">Everything scheduled — Muse's and yours, in one place</div></header>
+<div class="wrap">
+<div class="legend"><span class="chip muse">Muse does it</span><span class="chip dana">Dana</span><span class="chip both">Together</span></div>
+<h2>🗓️ Month view</h2><div class="months" id="months"></div>
+<h2>📌 Coming up</h2><div class="list" id="list"></div>
+<h2>🔁 Every week / every day</h2><div class="list" id="rec"></div>
+<p class="sub" id="updated" style="text-align:center;margin-top:28px"></p>
+</div>
+<script src="../status/status-data.js"></script><script>
+const evs=(typeof STATUS!=="undefined"?STATUS.calendar||[]:[]).slice().sort((a,b)=>a.date.localeCompare(b.date));
+const byDate={};evs.forEach(e=>{(byDate[e.date]=byDate[e.date]||[]).push(e)});
+const fmt=d=>new Date(d+"T12:00:00").toLocaleDateString("en-US",{weekday:"short",month:"short",day:"numeric",year:"numeric"});
+const whoCls=w=>w==="Muse"?"muse":w==="Dana"?"dana":"both";
+document.getElementById("list").innerHTML=evs.map(e=>`<div class="ev"><span class="ic">${e.icon}</span><div><span class="when">${fmt(e.date)}</span><br><b>${e.what}</b>${e.note?`<div class="note">${e.note}</div>`:""}</div><span class="chip who ${whoCls(e.who)}">${e.who}</span></div>`).join("");
+document.getElementById("rec").innerHTML=(STATUS.recurring||[]).map(e=>`<div class="ev"><span class="ic">${e.icon}</span><div><span class="when">${e.when}</span><br><b>${e.what}</b>${e.note?`<div class="note">${e.note}</div>`:""}</div><span class="chip who ${whoCls(e.who)}">${e.who}</span></div>`).join("");
+// months Dec 2026 - Jun 2027
+let mh="";const today=new Date();const tkey=today.getFullYear()+"-"+String(today.getMonth()+1).padStart(2,"0")+"-"+String(today.getDate()).padStart(2,"0");
+for(let i=0;i<7;i++){const d=new Date(2026,11+i,1),y=d.getFullYear(),m=d.getMonth();
+ const name=d.toLocaleDateString("en-US",{month:"long",year:"numeric"}),first=d.getDay(),days=new Date(y,m+1,0).getDate();
+ mh+=`<section class="month"><h3>${name}</h3><div class="dow"><span>Su</span><span>Mo</span><span>Tu</span><span>We</span><span>Th</span><span>Fr</span><span>Sa</span></div><div class="days">`;
+ for(let b=0;b<first;b++)mh+='<span class="day empty"></span>';
+ for(let day=1;day<=days;day++){const k=y+"-"+String(m+1).padStart(2,"0")+"-"+String(day).padStart(2,"0");const has=byDate[k];
+  mh+=`<span class="day${has?" has":""}${k===tkey?" today":""}" title="${has?has.map(e=>e.what).join("; "):""}">${day}${has?`<span class="dots">${has.map(e=>e.icon).join("")}</span>`:""}</span>`;}
+ mh+="</div></section>";}
+document.getElementById("months").innerHTML=mh;
+document.getElementById("updated").textContent=STATUS.updated+" • Muse keeps this current 💛";
+</script></body></html>
