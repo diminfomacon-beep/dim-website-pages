@@ -1,0 +1,88 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Status Board — D.I.M. Bright Ideas</title><meta name="theme-color" content="#07122e">
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,Arial;background:#07122e;color:#fff}
+header{padding:18px 16px;background:linear-gradient(135deg,#07122e,#063b4d 60%,#b45309)}
+.back{display:inline-block;background:#0e7490;color:#fff;text-decoration:none;font-weight:800;padding:9px 14px;border-radius:999px;margin-bottom:12px}
+h1{margin:0;font-size:34px;background:linear-gradient(90deg,#ffe259,#ff7b00);-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{color:#c7d2e8;margin-top:4px}.wrap{max-width:1100px;margin:auto;padding:16px 14px 60px}
+.wins{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:6px 0 8px}
+.win{background:linear-gradient(145deg,#0f766e,#164e63);border:1px solid #2dd4bf;border-radius:18px;padding:16px;text-align:center}
+.win b{display:block;font-size:34px;color:#ffe259}.win span{font-weight:700}
+h2{color:#ffd84d;margin:24px 0 10px;font-size:24px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px}
+.card{background:#101c42;border:1px solid #24506b;border-radius:20px;padding:18px}
+.top{display:flex;gap:12px;align-items:center}.ic{font-size:40px;background:#063b4d;border:2px solid #14b8a6;width:64px;height:64px;border-radius:18px;display:grid;place-items:center;flex:none}
+.card h3{margin:0;font-size:21px}.big{font-size:17px;color:#e0f2fe;margin:12px 0 6px;font-weight:700}
+.bar{height:16px;background:#1e3a5f;border-radius:999px;overflow:hidden;margin:8px 0 4px}.fill{height:100%;background:linear-gradient(90deg,#14b8a6,#f59e0b);border-radius:999px}
+.pct{color:#7dd3fc;font-weight:800;font-size:14px}
+ul{list-style:none;padding:0;margin:12px 0 0}li{display:flex;gap:9px;align-items:flex-start;padding:7px 0;border-top:1px solid #1e3a5f;font-size:16px}
+.pill{flex:none;font-size:11px;font-weight:900;letter-spacing:.04em;padding:4px 8px;border-radius:999px;margin-top:2px}
+.done{background:#0f766e}.wait{background:#ea580c}.pause{background:#475569}.date{background:#f59e0b;color:#111}
+.dates{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
+.dcard{background:#fff7ed;color:#172554;border-radius:18px;padding:16px;text-align:center;border-top:8px solid #f59e0b}
+.dcard b{display:block;font-size:26px;color:#c2410c}.dcard span{font-weight:700}
+.foot{color:#94a3b8;text-align:center;margin-top:28px;font-size:14px}
+@media(max-width:480px){h1{font-size:29px}.grid{grid-template-columns:1fr}}
+</style></head><body>
+<header><a class="back" href="../dashboard/">← Business Dashboard</a><h1>📊 Status Board</h1><div class="sub">What’s done • what’s waiting • what’s next</div></header>
+<div class="wrap">
+<div class="wins" id="wins"></div>
+<h2>🔭 Current projects</h2><div class="grid" id="cards"></div>
+<h2>📅 Coming up</h2><div class="dates" id="dates"></div>
+<p class="foot" id="updated"></p>
+</div>
+<script>
+/* ===== UPDATE HERE: edit this one list, the page rebuilds itself ===== */
+const STATUS = {
+ updated: "Updated Fri Dec 25, 2026",
+ wins: [
+  {big:"5 of 6", label:"📚 Brightwood books approved"},
+  {big:"▶️ LIVE", label:"DimmiVU Kids Book 1"},
+  {big:"🎬 13", label:"Flow cartoon clips done"}
+ ],
+ cards: [
+  {icon:"📚", title:"Brightwood Print Books", big:"5 approved — Book 4 still processing", pct:83, items:[
+    ["done","Books 1, 2, 3, 5, 6 approved print-only"],
+    ["wait","Book 4 The Puzzle Bridge — In Processing"],
+    ["date","Launch Jan 6, 2027 — order full set when all 6 ready"],
+    ["wait","Fix Book 1–2 dates + Book 2–6 titles when metadata unlocks"],
+    ["wait","W-9 + bank details still to do"]]},
+  {icon:"▶️", title:"DimmiVU Kids (YouTube)", big:"Channel live — Book 1 published", pct:50, items:[
+    ["done","Book 1 read-along live, made-for-kids"],
+    ["wait","Book 2 Adventure Fair — your watch-through (9:03)"],
+    ["wait","Book 3 Listening Detectives — watch-through, not uploaded"],
+    ["wait","Custom thumbnail — after phone verification"]]},
+  {icon:"🎬", title:"Book 1 Cartoon", big:"Paused — full narration only, no random lines", pct:65, items:[
+    ["done","All 13 Flow clips assembled (61 sec)"],
+    ["pause","Selected-lines cut rejected — paused to think"],
+    ["wait","Cheaper animation tool decision (MagicLight / Atlabs / Steve too costly or slideshow)"]]},
+  {icon:"🎙️", title:"Narration (ElevenLabs)", big:"One series left", pct:90, items:[
+    ["done","Brightwood, Little Hearts, Learning Tools, Little Steps, Curious — recorded"],
+    ["wait","My Voice, My World — narration remaining"],
+    ["date","Cancel ElevenLabs by Jan 11 — renews Jan 13 at $22"]]},
+  {icon:"📖", title:"Storybook Reader", big:"Live — checks pending", pct:80, items:[
+    ["done","37 books, narration + speed control live"],
+    ["wait","Your checks: Read-to-me pill, Curious corners, Book 1 speed"],
+    ["wait","Launch waits for Bright Minds + Little Hearts in print"]]},
+  {icon:"🧭", title:"Dashboard & Tools", big:"Login session Saturday", pct:70, items:[
+    ["date","Sat Dec 26 — one Google login + sync + cleanup"],
+    ["date","Wed Dec 30 — Elfsight Dimmi usage check (no test messages)"],
+    ["wait","POS receipt QR/logo spot-check"],
+    ["wait","2nd Bluetooth scanner — app setup untested"]]}
+ ],
+ dates: [
+  {when:"Sat Dec 26", what:"🔐 Dashboard login session"},
+  {when:"Wed Dec 30", what:"💬 Elfsight usage check"},
+  {when:"Wed Jan 6", what:"🚀 Brightwood launch"},
+  {when:"Mon Jan 11", what:"🎙️ Cancel ElevenLabs"},
+  {when:"Fri Apr 1", what:"🏛️ GA Annual Registration due"}
+ ]
+};
+/* ===== rendering below — no need to edit ===== */
+const pill={done:"DONE",wait:"WAITING",pause:"PAUSED",date:"DATE"};
+document.getElementById("wins").innerHTML=STATUS.wins.map(w=>`<div class="win"><b>${w.big}</b><span>${w.label}</span></div>`).join("");
+document.getElementById("cards").innerHTML=STATUS.cards.map(c=>`<section class="card"><div class="top"><div class="ic">${c.icon}</div><h3>${c.title}</h3></div><div class="big">${c.big}</div><div class="bar"><div class="fill" style="width:${c.pct}%"></div></div><div class="pct">${c.pct}% there</div><ul>${c.items.map(i=>`<li><span class="pill ${i[0]}">${pill[i[0]]}</span><span>${i[1]}</span></li>`).join("")}</ul></section>`).join("");
+document.getElementById("dates").innerHTML=STATUS.dates.map(d=>`<div class="dcard"><b>${d.when}</b><span>${d.what}</span></div>`).join("");
+document.getElementById("updated").textContent=STATUS.updated+" • No business social here — just your projects 💛";
+</script></body></html>
