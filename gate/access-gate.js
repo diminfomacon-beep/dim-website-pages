@@ -1,159 +1,182 @@
-/* D.I.M. Business Dashboard access-code gate.
-   Dana chose a code instead of a Google login (Dec 26, 2026).
-   First visit on a device: Dana sets the code. After that the device
-   remembers her until she taps Lock. Protects dashboard/status/
-   calendar/bundle only — never the customer store.
-   Note: this is a screen lock, not server security. The pages are
-   still public-but-unlinked files; the code keeps casual eyes out. */
+/* D.I.M. Business Dashboard device-approval gate (Dec 26, 2026).
+   Replaces the self-set access code: anyone with the link could set
+   that code, so it kept nobody out.
+   New device flow Dana asked for:
+     1. Tap "Request access" -> Firebase emails a one-time approval
+        link to diminfo.macon@gmail.com ONLY (hardcoded recipient;
+        a stranger cannot redirect it to themselves).
+     2. Dana opens that email ON THE DEVICE ASKING and taps the link
+        to grant it. Ignoring the email = no access.
+     3. Approved device stays signed in (Firebase LOCAL persistence)
+        - no code, no lock button, nothing to tap again.
+   "Grant with Google" is the same grant without waiting for email:
+   only diminfo.macon@gmail.com is accepted; any other account is
+   signed straight back out.
+   Honest limit: pages are still public-but-unlinked static files, so
+   this stops strangers using the dashboard normally; it is not
+   server-side protection of the underlying files/sheets. */
 (function () {
   'use strict';
-  var HASH_KEY = 'dimDashCodeHashV1';
-  var SALT_KEY = 'dimDashCodeSaltV1';
-  var OPEN_KEY = 'dimDashUnlockedV1';
-
-  function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
-  function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
-  function lsDel(k) { try { localStorage.removeItem(k); } catch (e) {} }
-
-  function fallbackHash(str) {
-    var h1 = 0xdeadbeef, h2 = 0x41c6ce57;
-    for (var i = 0; i < str.length; i++) {
-      var ch = str.charCodeAt(i);
-      h1 = Math.imul(h1 ^ ch, 2654435761);
-      h2 = Math.imul(h2 ^ ch, 1597334677);
-    }
-    h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
-    h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
-    return 'f' + (h2 >>> 0).toString(16) + (h1 >>> 0).toString(16);
-  }
-
-  function hashCode(code, salt) {
-    var text = salt + '::' + code;
-    if (window.crypto && crypto.subtle && window.TextEncoder) {
-      return crypto.subtle.digest('SHA-256', new TextEncoder().encode(text)).then(function (buf) {
-        return Array.prototype.map.call(new Uint8Array(buf), function (b) {
-          return ('0' + b.toString(16)).slice(-2);
-        }).join('');
-      }).catch(function () { return fallbackHash(text); });
-    }
-    return Promise.resolve(fallbackHash(text));
-  }
-
-  function newSalt() {
-    var a = new Uint8Array(12);
-    if (window.crypto && crypto.getRandomValues) crypto.getRandomValues(a);
-    else for (var i = 0; i < a.length; i++) a[i] = Math.floor(Math.random() * 256);
-    return Array.prototype.map.call(a, function (b) { return ('0' + b.toString(16)).slice(-2); }).join('');
-  }
+  var OWNER_EMAIL = 'diminfo.macon@gmail.com';
+  var SENT_KEY = 'dimDashAccessReqSentAt';
+  // Old self-set-code keys: clear so they can never unlock anything.
+  ['dimDashCodeHashV1','dimDashCodeSaltV1','dimDashUnlockedV1'].forEach(function(k){
+    try { localStorage.removeItem(k); } catch (e) {}
+  });
 
   function unlock() {
     document.documentElement.classList.remove('dim-locked');
     var gate = document.getElementById('dim-access-gate');
     if (gate) gate.remove();
-    addLockButton();
   }
 
-  function remember(hash) { lsSet(OPEN_KEY, hash.slice(0, 24)); }
-
-  function addLockButton() {
-    if (document.getElementById('dim-lock-btn')) return;
-    var btn = document.createElement('button');
-    btn.id = 'dim-lock-btn';
-    btn.type = 'button';
-    btn.textContent = '🔒 Lock';
-    btn.setAttribute('aria-label', 'Lock the Business Dashboard on this device');
-    btn.style.cssText = 'position:fixed;left:14px;bottom:14px;z-index:99998;background:#0e7490;color:#fff;' +
-      'border:2px solid #2dd4bf;border-radius:999px;padding:10px 18px;font:800 15px system-ui,Arial;' +
-      'cursor:pointer;box-shadow:0 4px 16px rgba(0,0,0,.45)';
-    btn.onclick = function () {
-      lsDel(OPEN_KEY);
-      location.reload();
-    };
-    document.body.appendChild(btn);
-  }
-
-  function showGate(mode) {
-    var wrap = document.createElement('div');
-    wrap.id = 'dim-access-gate';
-    wrap.style.cssText = 'position:fixed;inset:0;z-index:99999;background:linear-gradient(160deg,#07122e,#063b4d 65%,#7c2d12);' +
-      'display:flex;align-items:center;justify-content:center;padding:20px;font-family:system-ui,Arial;color:#fff;visibility:visible';
-    var setup = mode === 'setup';
-    wrap.innerHTML =
-      '<div style="background:#101c42;border:2px solid #14b8a6;border-radius:24px;padding:28px 24px;max-width:380px;width:100%;text-align:center;box-shadow:0 12px 40px rgba(0,0,0,.5)">' +
-      '<div style="font-size:52px;line-height:1">🔒</div>' +
-      '<h1 style="margin:12px 0 4px;font-size:26px;background:linear-gradient(90deg,#ffe259,#ff7b00);-webkit-background-clip:text;background-clip:text;color:transparent">Business Dashboard</h1>' +
-      '<p style="margin:6px 0 18px;color:#c7d2e8;font-size:16px">' +
-        (setup ? 'First time on this device.<br>Create your access code.' : 'Enter your access code.') + '</p>' +
-      '<input id="dim-code-1" type="password" inputmode="numeric" autocomplete="' + (setup ? 'new-password' : 'current-password') + '" ' +
-        'placeholder="' + (setup ? 'New code (4+ numbers)' : 'Access code') + '" ' +
-        'style="width:100%;box-sizing:border-box;font-size:22px;text-align:center;letter-spacing:4px;padding:16px;border-radius:14px;border:2px solid #2b4a7d;background:#fff;color:#111;-webkit-text-fill-color:#111">' +
-      (setup
-        ? '<input id="dim-code-2" type="password" inputmode="numeric" autocomplete="new-password" placeholder="Type it again" ' +
-          'style="width:100%;box-sizing:border-box;font-size:22px;text-align:center;letter-spacing:4px;padding:16px;border-radius:14px;border:2px solid #2b4a7d;background:#fff;color:#111;-webkit-text-fill-color:#111;margin-top:12px">'
-        : '') +
-      '<p id="dim-code-err" style="min-height:22px;margin:10px 0 0;color:#fda4af;font-weight:700;font-size:15px"></p>' +
-      '<button id="dim-code-go" type="button" style="width:100%;min-height:60px;margin-top:8px;border:0;border-radius:16px;background:#ff7b00;color:#fff;font:800 20px system-ui,Arial;cursor:pointer">' +
-        (setup ? 'Set code & open' : 'Open dashboard') + '</button>' +
-      (setup ? '<p style="margin:14px 0 0;color:#94a3b8;font-size:14px">Use the same code on your other phone.</p>' : '') +
-      '</div>';
-    document.body.appendChild(wrap);
-
-    var input1 = document.getElementById('dim-code-1');
-    var input2 = document.getElementById('dim-code-2');
-    var err = document.getElementById('dim-code-err');
-    var go = document.getElementById('dim-code-go');
-    var tries = 0;
-    setTimeout(function () { input1.focus(); }, 60);
-
-    function fail(msg) {
-      err.textContent = msg;
-      input1.value = '';
-      if (input2) input2.value = '';
-      input1.focus();
-    }
-
-    function submit() {
-      var code = input1.value.trim();
-      if (setup) {
-        if (code.length < 4) { fail('Code needs at least 4 numbers.'); return; }
-        if (code !== input2.value.trim()) { fail('Codes do not match. Try again.'); return; }
-        var salt = newSalt();
-        hashCode(code, salt).then(function (hash) {
-          lsSet(SALT_KEY, salt);
-          lsSet(HASH_KEY, hash);
-          remember(hash);
-          unlock();
-        });
-      } else {
-        if (!code) { fail('Type your code first.'); return; }
-        hashCode(code, lsGet(SALT_KEY) || '').then(function (hash) {
-          if (hash === lsGet(HASH_KEY)) {
-            remember(hash);
-            unlock();
-          } else {
-            tries++;
-            fail(tries >= 3 ? 'Not the code. Slow down and try again.' : 'Not the code. Try again.');
-            if (tries >= 3) {
-              go.disabled = true;
-              go.style.opacity = '.55';
-              setTimeout(function () { go.disabled = false; go.style.opacity = '1'; tries = 0; }, 5000);
-            }
-          }
-        });
-      }
-    }
-
-    go.onclick = submit;
-    [input1, input2].forEach(function (el) {
-      if (el) el.addEventListener('keydown', function (e) { if (e.key === 'Enter') submit(); });
+  function loadScript(src) {
+    return new Promise(function (resolve, reject) {
+      var s = document.createElement('script');
+      s.src = src; s.onload = resolve; s.onerror = reject;
+      document.head.appendChild(s);
     });
   }
 
+  function showGate(auth, note) {
+    if (document.getElementById('dim-access-gate')) {
+      if (note) document.getElementById('dim-gate-msg').textContent = note;
+      return;
+    }
+    var wrap = document.createElement('div');
+    wrap.id = 'dim-access-gate';
+    wrap.style.cssText = 'position:fixed;inset:0;z-index:99999;background:linear-gradient(160deg,#07122e,#063b4d 65%,#7c2d12);' +
+      'display:flex;align-items:center;justify-content:center;padding:20px;font-family:system-ui,Arial;color:#fff;visibility:visible;overflow:auto';
+    wrap.innerHTML =
+      '<div style="background:#101c42;border:2px solid #14b8a6;border-radius:24px;padding:28px 24px;max-width:400px;width:100%;text-align:center;box-shadow:0 12px 40px rgba(0,0,0,.5)">' +
+      '<div style="font-size:52px;line-height:1">🔐</div>' +
+      '<h1 style="margin:12px 0 4px;font-size:26px;background:linear-gradient(90deg,#ffe259,#ff7b00);-webkit-background-clip:text;background-clip:text;color:transparent">Business Dashboard</h1>' +
+      '<p style="margin:8px 0 6px;color:#e2e8f0;font-size:17px;line-height:1.45">This device is not approved yet.</p>' +
+      '<p style="margin:0 0 18px;color:#c7d2e8;font-size:15px;line-height:1.5">Tap <b>Request access</b> and an approval email goes to<br><b>' + OWNER_EMAIL + '</b>.<br>' +
+      'Open that email <b>on this device</b> and tap the link to grant access. Once granted, this device stays approved.</p>' +
+      '<button id="dim-gate-request" type="button" style="width:100%;min-height:62px;border:0;border-radius:16px;background:#ff7b00;color:#fff;font:800 20px system-ui,Arial;cursor:pointer">📧 Request access</button>' +
+      '<button id="dim-gate-google" type="button" style="width:100%;min-height:56px;margin-top:12px;border:2px solid #14b8a6;border-radius:16px;background:#fff;color:#111;font:800 17px system-ui,Arial;cursor:pointer">Grant with Google instead</button>' +
+      '<p id="dim-gate-msg" style="min-height:44px;margin:14px 0 0;color:#fde68a;font-weight:700;font-size:15px;line-height:1.45">' + (note || '') + '</p>' +
+      '</div>';
+    document.body.appendChild(wrap);
+    var msg = document.getElementById('dim-gate-msg');
+    var reqBtn = document.getElementById('dim-gate-request');
+    var gBtn = document.getElementById('dim-gate-google');
+
+    reqBtn.onclick = function () {
+      var last = 0;
+      try { last = +localStorage.getItem(SENT_KEY) || 0; } catch (e) {}
+      if (Date.now() - last < 60000) {
+        msg.textContent = 'Request already sent — check the diminfo inbox (and spam) on this device.';
+        return;
+      }
+      reqBtn.disabled = true; reqBtn.style.opacity = '.6';
+      msg.textContent = 'Sending request…';
+      auth.sendSignInLinkToEmail(OWNER_EMAIL, {
+        url: location.origin + location.pathname,
+        handleCodeInApp: true
+      }).then(function () {
+        try { localStorage.setItem(SENT_KEY, String(Date.now())); } catch (e) {}
+        msg.textContent = '✅ Request sent to ' + OWNER_EMAIL + '. Open that email on THIS device and tap the link to grant access.';
+      }).catch(function (e) {
+        msg.textContent = 'Could not send just now (' + (e && e.code ? e.code : 'error') + '). Try Grant with Google, or try again in a minute.';
+      }).finally(function () {
+        reqBtn.disabled = false; reqBtn.style.opacity = '1';
+      });
+    };
+
+    gBtn.onclick = function () {
+      msg.textContent = 'Opening Google sign-in…';
+      var provider = new firebase.auth.GoogleAuthProvider();
+      provider.setCustomParameters({ login_hint: OWNER_EMAIL });
+      auth.signInWithPopup(provider).catch(function (e) {
+        msg.textContent = 'Google sign-in did not finish (' + (e && e.code ? e.code : 'error') + ').';
+      });
+    };
+  }
+
   function start() {
-    var hash = lsGet(HASH_KEY);
-    if (!hash) { showGate('setup'); return; }
-    if (lsGet(OPEN_KEY) === hash.slice(0, 24)) { unlock(); return; }
-    showGate('enter');
+    // Show the gate immediately so content never flashes; auth check
+    // below removes it for an already-approved device.
+    var pendingNote = 'Checking this device…';
+    showGate(null, pendingNote);
+    var reqBtn = document.getElementById('dim-gate-request');
+    var gBtn = document.getElementById('dim-gate-google');
+    if (reqBtn) reqBtn.disabled = true;
+    if (gBtn) gBtn.disabled = true;
+
+    Promise.resolve()
+      .then(function () {
+        if (typeof firebase !== 'undefined' && firebase.auth) return null;
+        return loadScript('https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js')
+          .then(function () { return loadScript('https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js'); });
+      })
+      .then(function () {
+        if (!firebase.apps.length) {
+          firebase.initializeApp({
+            apiKey: "AIzaSyAFh17kO3JE1CyuH9XrqWu19RvadSEFP20",
+            authDomain: "gift-planning-form.firebaseapp.com",
+            projectId: "gift-planning-form",
+            storageBucket: "gift-planning-form.firebasestorage.app",
+            messagingSenderId: "777169863477",
+            appId: "1:777169863477:web:2fd112b16b0982dc7c427c"
+          });
+        }
+        var auth = firebase.auth();
+        return auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL).catch(function () {})
+          .then(function () { return auth; });
+      })
+      .then(function (auth) {
+        // Arriving from the approval email link?
+        var finishing = Promise.resolve();
+        if (auth.isSignInWithEmailLink(location.href)) {
+          var msgEl = document.getElementById('dim-gate-msg');
+          if (msgEl) msgEl.textContent = 'Granting this device…';
+          finishing = auth.signInWithEmailLink(OWNER_EMAIL, location.href)
+            .then(function () {
+              try { localStorage.removeItem(SENT_KEY); } catch (e) {}
+              history.replaceState(null, '', location.origin + location.pathname);
+            })
+            .catch(function (e) {
+              history.replaceState(null, '', location.origin + location.pathname);
+              showGate(auth, 'That approval link was expired or already used. Tap Request access for a fresh one.');
+            });
+        }
+        return finishing.then(function () {
+          auth.onAuthStateChanged(function (user) {
+            if (user && (user.email || '').toLowerCase() === OWNER_EMAIL) {
+              unlock();
+            } else if (user) {
+              auth.signOut();
+              showGate(auth, 'That account is not approved for the dashboard. The request email goes to ' + OWNER_EMAIL + ' only.');
+              enableButtons();
+            } else {
+              showGate(auth);
+              enableButtons();
+            }
+          });
+        });
+        function enableButtons() {
+          var r = document.getElementById('dim-gate-request');
+          var g = document.getElementById('dim-gate-google');
+          if (r) r.disabled = false;
+          if (g) g.disabled = false;
+          var m = document.getElementById('dim-gate-msg');
+          if (m && m.textContent === pendingNote) m.textContent = '';
+          // Rebind handlers with the live auth object.
+          var gate = document.getElementById('dim-access-gate');
+          if (gate && !gate.dataset.bound) {
+            gate.dataset.bound = '1';
+            var note = m ? m.textContent : '';
+            gate.remove();
+            showGate(auth, note);
+          }
+        }
+      })
+      .catch(function () {
+        var m = document.getElementById('dim-gate-msg');
+        if (m) m.textContent = 'Approval check needs an internet connection. Reconnect and refresh.';
+      });
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
