@@ -5,11 +5,11 @@
    project, update the date, push this one file. ===== */
 /* ===== UPDATE HERE: edit this one list, the page rebuilds itself ===== */
 const STATUS = {
- updated: "Updated Fri Dec 25, 2026",
+ updated: "Updated Sat Dec 26, 2026",
  wins: [
   {big:"5 of 6", label:"📚 Brightwood books approved"},
   {big:"▶️ LIVE", label:"DimmiVU Kids Book 1"},
-  {big:"🎬 13", label:"Flow cartoon clips done"}
+  {big:"✍️ 3", label:"Write Your Own stories live"}
  ],
  summary: [
   {icon:"📚", title:"Brightwood Print", big:"5 of 6", line:"approved • Book 4 processing • Jan 6 launch", pct:83, removeWhen:"Remove when 6/6 approved AND Jan 6 launch done"},
@@ -17,7 +17,7 @@ const STATUS = {
   {icon:"🎧", title:"Read-Alongs", big:"1 of 6", line:"Book 1 complete • 5 to go in Brightwood", pct:17, removeWhen:"When Brightwood done, move card to next series"},
   {icon:"🎬", title:"Book 1 Cartoon", big:"PAUSED", line:"13 clips done • full narration only", pct:65, removeWhen:"Remove when full-narration cartoon posted"},
   {icon:"🎙️", title:"Narration", big:"1 series left", line:"My Voice, My World • cancel ElevenLabs Jan 11", pct:90, removeWhen:"Remove when My Voice, My World recorded"},
-  {icon:"📖", title:"Storybook Reader", big:"LIVE", line:"your checks pending • launch gate ahead", pct:80, removeWhen:"Remove when reader launched"}
+  {icon:"📖", title:"DimmiVU Story Nook", big:"LIVE", line:"redesign live • iPhone voice fix today", pct:80, removeWhen:"Remove when reader launched"}
  ],
  cards: [
   {icon:"📚", title:"Brightwood Print Books", big:"5 approved — Book 4 still processing", pct:83, items:[
@@ -40,16 +40,21 @@ const STATUS = {
   {icon:"🎬", title:"Book 1 Cartoon", big:"Paused — full narration only, no random lines", pct:65, items:[
     ["done","All 13 Flow clips assembled (61 sec)"],
     ["pause","Selected-lines cut rejected — paused to think"],
-    ["wait","Cheaper animation tool decision (MagicLight / Atlabs / Steve too costly or slideshow)"]]},
+    ["wait","Full narration ~1,440 Flow credits/book — nothing bought"]]},
   {icon:"🎙️", title:"Narration (ElevenLabs)", big:"One series left", pct:90, items:[
     ["done","Brightwood, Little Hearts, Learning Tools, Little Steps, Curious — recorded"],
     ["wait","My Voice, My World — narration remaining"],
     ["date","Cancel ElevenLabs by Jan 11 — renews Jan 13 at $22"]]},
-  {icon:"📖", title:"Storybook Reader", big:"Live — checks pending", pct:80, items:[
-    ["done","37 books, narration + speed control live"],
-    ["wait","Your checks: Read-to-me pill, Curious corners, Book 1 speed"],
+  {icon:"📖", title:"DimmiVU Story Nook", big:"Live — redesign + Write Your Own", pct:80, items:[
+    ["done","Your checks good: Read-to-me pill, Curious corners, locked popup, Book 1 speed"],
+    ["done","Renamed Story Nook — banner, cards, Play Nook live"],
+    ["done","Write Your Own: 3 stories live, free for now"],
+    ["done","8 animated reading buddies live"],
+    ["wait","iPhone Read to me (Write Your Own) silent — fix today Dec 26"],
+    ["wait","Forgot-code email reset — your spot-check"],
+    ["wait","Re-add: Next Book, print order for anyone, pause/play below book"],
     ["wait","Launch waits for Bright Minds + Little Hearts in print"]]},
-  {icon:"🧭", title:"Dashboard & Tools", big:"Login session Saturday", pct:70, items:[
+  {icon:"🧭", title:"Dashboard & Tools", big:"Login session today", pct:70, items:[
     ["date","Sat Dec 26 — one Google login + sync + cleanup"],
     ["date","Wed Dec 30 — Elfsight Dimmi usage check (no test messages)"],
     ["wait","POS receipt QR/logo spot-check"],
