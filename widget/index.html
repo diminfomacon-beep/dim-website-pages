@@ -40,7 +40,7 @@ function locked(){
  '<p>Cards come from the same daily status update as the dashboard — nothing extra to maintain.</p></div>';
 }
 function render(){
- var s = window.STATUS;
+ var s = (typeof STATUS!=="undefined") ? STATUS : window.STATUS;
  if(!s || !s.summary){ document.getElementById("app").innerHTML='<div class="locked"><h1>📱 Status Widget</h1><p>Cards could not load — pull to refresh or tap to open the dashboard.</p></div>'; return; }
  var cards = s.summary.slice(0,6).map(function(c){
    return '<div class="card"><div class="ic">'+esc(c.icon)+'</div><div class="big">'+esc(c.big)+'</div>'+
