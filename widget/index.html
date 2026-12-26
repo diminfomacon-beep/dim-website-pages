@@ -1,0 +1,71 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Status Widget — D.I.M. Bright Ideas</title>
+<meta name="theme-color" content="#07122e">
+<style>
+*{box-sizing:border-box}html,body{height:100%}
+body{margin:0;font-family:system-ui,Arial;background:#07122e;color:#fff;overflow:hidden}
+a{color:inherit;text-decoration:none;display:block;height:100%}
+.wrap{height:100dvh;display:flex;flex-direction:column;padding:10px;gap:8px}
+.head{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.head h1{margin:0;font-size:clamp(16px,4.5vw,22px);color:#ffd84d}
+.head span{font-size:clamp(10px,3vw,13px);color:#7dd3fc;font-weight:700;text-align:right}
+.grid{flex:1;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:repeat(3,1fr);gap:8px;min-height:0}
+.card{background:linear-gradient(145deg,#0f766e,#164e63);border:1px solid #2dd4bf;border-radius:16px;padding:8px 10px;text-align:center;display:flex;flex-direction:column;justify-content:center;overflow:hidden}
+.ic{font-size:clamp(18px,5vw,28px);line-height:1}
+.big{font-size:clamp(20px,6.5vw,34px);font-weight:900;color:#ffe259;line-height:1.1}
+.tt{font-weight:900;font-size:clamp(13px,3.8vw,17px)}
+.ln{font-size:clamp(10px,3vw,13px);color:#c7d2e8;font-weight:700;margin-top:2px}
+.bar{height:8px;background:#0b2b3a;border-radius:999px;overflow:hidden;margin-top:6px}
+.fill{height:100%;background:linear-gradient(90deg,#2dd4bf,#f59e0b);border-radius:999px}
+.locked{max-width:520px;margin:auto;padding:24px;text-align:left;overflow:auto;height:100dvh}
+.locked h1{color:#ffd84d;font-size:26px}.locked li{margin:10px 0;font-size:17px;line-height:1.45}
+.locked .note{background:#101c42;border:1px solid #24506b;border-radius:14px;padding:14px}
+</style></head><body>
+<div id="app"></div>
+<script>
+var KEY_HASH = "00ee676fb88003d06af4288b19cde26b206b5d44e3cbcc5a9f9e9ed741b08c5e";
+function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function locked(){
+ document.getElementById("app").innerHTML =
+ '<div class="locked"><h1>📱 Status Widget</h1>'+
+ '<p class="note">🔒 This page only shows your six status cards with your private widget link — the one Muse sent you. Treat that link like a password: don’t share or post it.</p>'+
+ '<h2>Put it on your Android home screen</h2><ol>'+
+ '<li>Install the free <b>AnyWidget: Live Website Widget</b> app from Google Play.</li>'+
+ '<li>Open it, paste your private widget link.</li>'+
+ '<li>Frame the whole page, pick size <b>Large 4×3</b> or <b>Max 4×4</b>.</li>'+
+ '<li>Set refresh to every <b>30 minutes</b> (free) — cards update themselves after the daily status update.</li>'+
+ '<li>Add the widget to your home screen. Tap it any time to open the full dashboard.</li></ol>'+
+ '<p>Cards come from the same daily status update as the dashboard — nothing extra to maintain.</p></div>';
+}
+function render(){
+ var s = window.STATUS;
+ if(!s || !s.summary){ document.getElementById("app").innerHTML='<div class="locked"><h1>📱 Status Widget</h1><p>Cards could not load — pull to refresh or tap to open the dashboard.</p></div>'; return; }
+ var cards = s.summary.slice(0,6).map(function(c){
+   return '<div class="card"><div class="ic">'+esc(c.icon)+'</div><div class="big">'+esc(c.big)+'</div>'+
+   '<div class="tt">'+esc(c.title)+'</div><div class="ln">'+esc(c.line)+'</div>'+
+   '<div class="bar"><div class="fill" style="width:'+Math.max(0,Math.min(100,+c.pct||0))+'%"></div></div></div>';
+ }).join("");
+ document.getElementById("app").innerHTML =
+  '<a href="../dashboard/" aria-label="Open Business Dashboard"><div class="wrap">'+
+  '<div class="head"><h1>📌 Where things stand</h1><span>'+esc(s.updated||"")+'</span></div>'+
+  '<div class="grid">'+cards+'</div></div></a>';
+}
+function loadData(){
+ var sc=document.createElement("script");
+ sc.src="../status/status-data.js?t="+Math.floor(Date.now()/1800000);
+ sc.onload=render; sc.onerror=render;
+ document.head.appendChild(sc);
+}
+(function(){
+ var k=new URLSearchParams(location.search).get("k")||"";
+ if(!k){ try{k=localStorage.getItem("dimWidgetKey")||""}catch(e){} }
+ if(!k || !window.crypto || !crypto.subtle){ locked(); return; }
+ crypto.subtle.digest("SHA-256", new TextEncoder().encode(k)).then(function(buf){
+   var hex=Array.from(new Uint8Array(buf)).map(function(b){return b.toString(16).padStart(2,"0")}).join("");
+   if(hex===KEY_HASH){ try{localStorage.setItem("dimWidgetKey",k)}catch(e){} loadData(); }
+   else locked();
+ }).catch(locked);
+})();
+</script></body></html>
