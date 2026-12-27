@@ -7,17 +7,17 @@
 const STATUS = {
  updated: "Updated Sun Dec 27, 2026",
  wins: [
+  {big:"8 series", label:"📖 All shelves live in Story Nook"},
   {big:"5 of 6", label:"📚 Brightwood books approved"},
-  {big:"16 books", label:"📖 My Voice + Little Discoverers live"},
-  {big:"🎮 LIVE", label:"Adult Play Nook live"}
+  {big:"✅ LIVE", label:"Next Book + activities + print order"}
  ],
  summary: [
   {icon:"📚", title:"Brightwood Print", big:"5 of 6", line:"approved • Book 4 processing • Jan 6 launch", pct:83, removeWhen:"Remove when 6/6 approved AND Jan 6 launch done"},
   {icon:"▶️", title:"DimmiVU Kids", big:"LIVE", line:"channel launched • Book 1 published", pct:80, removeWhen:"Remove when all series launched on channel"},
   {icon:"🎧", title:"Read-Alongs", big:"1 of 6", line:"Book 1 complete • 5 to go in Brightwood", pct:17, removeWhen:"When Brightwood done, move card to next series"},
   {icon:"🎬", title:"Book 1 Cartoon", big:"PAUSED", line:"13 clips done • full narration only", pct:65, removeWhen:"Remove when full-narration cartoon posted"},
-  {icon:"👐", title:"Little Hands Big Ideas", big:"BLOCKED", line:"narration ready • fix 32 run-together spaces", pct:80, removeWhen:"Remove when series live in Story Nook"},
-  {icon:"📖", title:"DimmiVU Story Nook", big:"LIVE", line:"Adult Play + 2 new series • Next Book missing", pct:85, removeWhen:"Remove when reader launched"}
+  {icon:"📅", title:"Overall Books Plan", big:"JAN", line:"Brightwood Jan 6 • Feb Story Nook launch", pct:20, removeWhen:"Remove when Feb launch done, add next month"},
+  {icon:"📖", title:"DimmiVU Story Nook", big:"LIVE", line:"8 series • Next Book + activities live", pct:90, removeWhen:"Remove when reader launched"}
  ],
  cards: [
   {icon:"📚", title:"Brightwood Print Books", big:"5 approved — Book 4 still processing", pct:83, items:[
@@ -25,10 +25,10 @@ const STATUS = {
     ["wait","Book 4 The Puzzle Bridge — In Processing"],
     ["date","Launch Jan 6, 2027 — order full set when all 6 ready"],
     ["wait","Fix Book 1–2 dates + Book 2–6 titles when metadata unlocks"],
-    ["wait","W-9 + bank details — when you are on your computer"]]},
+    ["done","W-9/bank resolved — PayPal payout is fine, nothing to file"]]},
   {icon:"▶️", title:"DimmiVU Kids (YouTube)", big:"Channel live — Book 1 published", pct:50, items:[
     ["done","Book 1 read-along live, made-for-kids"],
-    ["wait","Book 2 Adventure Fair — your watch-through (9:03)"],
+    ["wait","Book 2 Adventure Fair — finishing today, watch/fix backgrounds"],
     ["wait","Book 3 Listening Detectives — watch-through, not uploaded"],
     ["wait","Custom thumbnail — after phone verification"]]},
   {icon:"🎧", title:"Read-Alongs (Brightwood)", big:"Book 1 complete — 5 to go", pct:17, items:[
@@ -41,22 +41,20 @@ const STATUS = {
     ["done","All 13 Flow clips assembled (61 sec)"],
     ["pause","Selected-lines cut rejected — paused to think"],
     ["wait","Full narration ~1,440 Flow credits/book — nothing bought"]]},
-  {icon:"👐", title:"Little Hands Big Ideas + Narration", big:"Narration ready — upload blocked on spaces", pct:80, items:[
-    ["done","My Voice, My World (6) + Little Discoverers (10) — live with narration Dec 26"],
+  {icon:"👐", title:"Little Hands Big Ideas + Narration", big:"LIVE Dec 27 — shelves even at 8 series", pct:95, items:[
+    ["done","Spaces fixed in Canva, re-uploaded — all 10 live with narration, Worker v15 gate verified"],
+    ["done","My Voice (ages 4–8 confirmed) + Little Discoverers live; 10-book series $19.99 confirmed"],
     ["done","A Woman Rediscovered + Lead with Purpose — narration live, spot-listen pending"],
-    ["done","Little Hands (10) — reader PDFs + narration ready, no uploads yet"],
-    ["wait","BLOCKER: run-together words, 22 pages / 32 missing spaces — you fix in Canva, re-export"],
-    ["wait","Then rebuild + your upload approvals + you deploy Worker"],
+    ["wait","Spot-checks: Little Hands shelf/Book 1 narration, Book 2 locked popup, Next Book"],
     ["date","Cancel ElevenLabs by Jan 11 — renews Jan 13 at $22"]]},
-  {icon:"📖", title:"DimmiVU Story Nook", big:"Live — Adult Play + 2 new series Dec 26", pct:85, items:[
-    ["done","My Voice, My World + Little Discoverers live with narration (confirm Discoverers $19.99 price)"],
-    ["done","Adult Play Nook live: 10 games, points, gift-shop codes; coloring rebuilt phone-friendly Dec 27"],
-    ["done","Email sign-in added (for Mom/Yahoo) + home-screen icon fixed, iPhone looks great"],
-    ["done","Buddies set 2 moves live; Write Your Own 3 stories; iPhone Read to me thinks working"],
-    ["wait","Next Book button still missing — morning fix #1"],
-    ["wait","Series activity cards in Kids Play Nook; 'The End' page decision is yours"],
-    ["wait","Spot-checks: Adult Play final, My Voice/Discoverers, Android icon, email login, forgot-code"],
-    ["wait","Re-add: print order for anyone, pause/play below book"],
+  {icon:"📖", title:"DimmiVU Story Nook", big:"Live — 8 series, Next Book + activities Dec 27", pct:90, items:[
+    ["done","Little Hands live Dec 27 — 4 series ages 2–4 + 4 series ages 4–8, done with series for now"],
+    ["done","Next Book button back; Kids Play Book Activities all 8 series (176 practice pages, recolored)"],
+    ["done","Print pre-order form: multi-book, tax, full-series bundle discount — you tested, email received"],
+    ["done","Order print for anyone, pause below book, 'The End' pages for Discoverers + Hands"],
+    ["done","Adult Play Nook live, coloring phone-friendly; email sign-in + icon (iPhone great)"],
+    ["wait","Spot-checks: Next Book, Adult Play final, Android icon, email login, forgot-code"],
+    ["wait","Short kids-text cleanup still to re-add"],
     ["wait","Launch waits for Bright Minds + Little Hearts in print"]]},
   {icon:"🧭", title:"Dashboard & Tools", big:"Email device approval live", pct:80, items:[
     ["done","Dec 26: email approval replaced access code — iPhone works"],
