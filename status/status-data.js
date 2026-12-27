@@ -5,19 +5,19 @@
    project, update the date, push this one file. ===== */
 /* ===== UPDATE HERE: edit this one list, the page rebuilds itself ===== */
 const STATUS = {
- updated: "Updated Sat Dec 26, 2026",
+ updated: "Updated Sun Dec 27, 2026",
  wins: [
   {big:"5 of 6", label:"📚 Brightwood books approved"},
-  {big:"▶️ LIVE", label:"DimmiVU Kids Book 1"},
-  {big:"✍️ 3", label:"Write Your Own stories live"}
+  {big:"16 books", label:"📖 My Voice + Little Discoverers live"},
+  {big:"🎮 LIVE", label:"Adult Play Nook live"}
  ],
  summary: [
   {icon:"📚", title:"Brightwood Print", big:"5 of 6", line:"approved • Book 4 processing • Jan 6 launch", pct:83, removeWhen:"Remove when 6/6 approved AND Jan 6 launch done"},
   {icon:"▶️", title:"DimmiVU Kids", big:"LIVE", line:"channel launched • Book 1 published", pct:80, removeWhen:"Remove when all series launched on channel"},
   {icon:"🎧", title:"Read-Alongs", big:"1 of 6", line:"Book 1 complete • 5 to go in Brightwood", pct:17, removeWhen:"When Brightwood done, move card to next series"},
   {icon:"🎬", title:"Book 1 Cartoon", big:"PAUSED", line:"13 clips done • full narration only", pct:65, removeWhen:"Remove when full-narration cartoon posted"},
-  {icon:"🎙️", title:"Narration", big:"1 series left", line:"My Voice, My World • cancel ElevenLabs Jan 11", pct:90, removeWhen:"Remove when My Voice, My World recorded"},
-  {icon:"📖", title:"DimmiVU Story Nook", big:"LIVE", line:"redesign live • iPhone voice fix today", pct:80, removeWhen:"Remove when reader launched"}
+  {icon:"👐", title:"Little Hands Big Ideas", big:"BLOCKED", line:"narration ready • fix 32 run-together spaces", pct:80, removeWhen:"Remove when series live in Story Nook"},
+  {icon:"📖", title:"DimmiVU Story Nook", big:"LIVE", line:"Adult Play + 2 new series • Next Book missing", pct:85, removeWhen:"Remove when reader launched"}
  ],
  cards: [
   {icon:"📚", title:"Brightwood Print Books", big:"5 approved — Book 4 still processing", pct:83, items:[
@@ -25,7 +25,7 @@ const STATUS = {
     ["wait","Book 4 The Puzzle Bridge — In Processing"],
     ["date","Launch Jan 6, 2027 — order full set when all 6 ready"],
     ["wait","Fix Book 1–2 dates + Book 2–6 titles when metadata unlocks"],
-    ["wait","W-9 + bank details still to do"]]},
+    ["wait","W-9 + bank details — when you are on your computer"]]},
   {icon:"▶️", title:"DimmiVU Kids (YouTube)", big:"Channel live — Book 1 published", pct:50, items:[
     ["done","Book 1 read-along live, made-for-kids"],
     ["wait","Book 2 Adventure Fair — your watch-through (9:03)"],
@@ -41,35 +41,39 @@ const STATUS = {
     ["done","All 13 Flow clips assembled (61 sec)"],
     ["pause","Selected-lines cut rejected — paused to think"],
     ["wait","Full narration ~1,440 Flow credits/book — nothing bought"]]},
-  {icon:"🎙️", title:"Narration (ElevenLabs)", big:"One series left", pct:90, items:[
-    ["done","Brightwood, Little Hearts, Learning Tools, Little Steps, Curious — recorded"],
-    ["wait","My Voice, My World — narration remaining"],
+  {icon:"👐", title:"Little Hands Big Ideas + Narration", big:"Narration ready — upload blocked on spaces", pct:80, items:[
+    ["done","My Voice, My World (6) + Little Discoverers (10) — live with narration Dec 26"],
+    ["done","A Woman Rediscovered + Lead with Purpose — narration live, spot-listen pending"],
+    ["done","Little Hands (10) — reader PDFs + narration ready, no uploads yet"],
+    ["wait","BLOCKER: run-together words, 22 pages / 32 missing spaces — you fix in Canva, re-export"],
+    ["wait","Then rebuild + your upload approvals + you deploy Worker"],
     ["date","Cancel ElevenLabs by Jan 11 — renews Jan 13 at $22"]]},
-  {icon:"📖", title:"DimmiVU Story Nook", big:"Live — redesign + Write Your Own", pct:80, items:[
-    ["done","Your checks good: Read-to-me pill, Curious corners, locked popup, Book 1 speed"],
-    ["done","Renamed Story Nook — banner, cards, Play Nook live"],
-    ["done","Write Your Own: 3 stories live, free for now"],
-    ["done","8 animated reading buddies live"],
-    ["wait","iPhone Read to me (Write Your Own) silent — fix today Dec 26"],
-    ["wait","Forgot-code email reset — your spot-check"],
-    ["wait","Re-add: Next Book, print order for anyone, pause/play below book"],
+  {icon:"📖", title:"DimmiVU Story Nook", big:"Live — Adult Play + 2 new series Dec 26", pct:85, items:[
+    ["done","My Voice, My World + Little Discoverers live with narration (confirm Discoverers $19.99 price)"],
+    ["done","Adult Play Nook live: 10 games, points, gift-shop codes; coloring rebuilt phone-friendly Dec 27"],
+    ["done","Email sign-in added (for Mom/Yahoo) + home-screen icon fixed, iPhone looks great"],
+    ["done","Buddies set 2 moves live; Write Your Own 3 stories; iPhone Read to me thinks working"],
+    ["wait","Next Book button still missing — morning fix #1"],
+    ["wait","Series activity cards in Kids Play Nook; 'The End' page decision is yours"],
+    ["wait","Spot-checks: Adult Play final, My Voice/Discoverers, Android icon, email login, forgot-code"],
+    ["wait","Re-add: print order for anyone, pause/play below book"],
     ["wait","Launch waits for Bright Minds + Little Hearts in print"]]},
-  {icon:"🧭", title:"Dashboard & Tools", big:"Login session today", pct:70, items:[
-    ["date","Sat Dec 26 — one Google login + sync + cleanup"],
+  {icon:"🧭", title:"Dashboard & Tools", big:"Email device approval live", pct:80, items:[
+    ["done","Dec 26: email approval replaced access code — iPhone works"],
+    ["wait","Android dashboard access + status widget setup — untried"],
+    ["wait","Payroll: re-enter name in Settings"],
     ["date","Wed Dec 30 — Elfsight Dimmi usage check (no test messages)"],
-    ["wait","POS receipt QR/logo spot-check"],
-    ["wait","2nd Bluetooth scanner — app setup untested"]]}
+    ["wait","POS receipt spot-check; 2nd Bluetooth scanner untested"]]}
  ],
  dates: [
-  {when:"Sat Dec 26", what:"🔐 Dashboard login session"},
   {when:"Wed Dec 30", what:"💬 Elfsight usage check"},
+  {when:"Fri Jan 1", what:"🎉 New Year greeting 9 AM • shop closed"},
   {when:"Wed Jan 6", what:"🚀 Brightwood launch"},
   {when:"Mon Jan 11", what:"🎙️ Cancel ElevenLabs"},
   {when:"Thu Apr 1", what:"🏛️ GA Annual Registration due"}
  ]
 ,
  calendar:[
-  {date:"2026-12-26",icon:"🔐",what:"Dashboard login + sync session",who:"Both",note:"Confirm — resting this weekend"},
   {date:"2026-12-30",icon:"💬",what:"Elfsight Dimmi usage check",who:"Muse",note:"Dashboard only, no test messages"},
   {date:"2027-01-01",icon:"🎉",what:"New Year greeting 9 AM • shop closed",who:"Muse"},
   {date:"2027-01-06",icon:"🚀",what:"Brightwood print launch",who:"Both"},
@@ -86,7 +90,7 @@ const STATUS = {
  ],
  recurring:[
   {when:"Daily 6:00 AM",icon:"🌐",what:"Store live-page check",who:"Muse",note:"Silent unless something's wrong"},
-  {when:"Daily ~7:00 AM",icon:"📊",what:"Status Board + summary cards update",who:"Muse"},
+  {when:"Daily ~7 AM + ~3 PM",icon:"📊",what:"Status Board + summary cards update",who:"Muse"},
   {when:"Daily ~9:53 AM",icon:"🎬",what:"Google Flow credits reminder",who:"Muse"},
   {when:"Mondays ~8:13 AM",icon:"📱",what:"Weekly social post draft for approval",who:"Both"},
   {when:"Every 2 weeks",icon:"🏷️",what:"Supplier closeout check",who:"Muse"}
