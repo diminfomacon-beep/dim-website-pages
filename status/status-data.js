@@ -5,11 +5,11 @@
    project, update the date, push this one file. ===== */
 /* ===== UPDATE HERE: edit this one list, the page rebuilds itself ===== */
 const STATUS = {
- updated: "Updated Sun Dec 27, 2026",
+ updated: "Updated Mon Dec 28, 2026",
  wins: [
   {big:"8 series", label:"📖 All shelves live in Story Nook"},
   {big:"5 of 6", label:"📚 Brightwood books approved"},
-  {big:"✅ LIVE", label:"Next Book + activities + print order"}
+  {big:"14 covers", label:"✅ Adult shelf live in Story Nook"}
  ],
  summary: [
   {icon:"📚", title:"Brightwood Print", big:"5 of 6", line:"approved • Book 4 processing • Jan 6 launch", pct:83, removeWhen:"Remove when 6/6 approved AND Jan 6 launch done"},
@@ -17,7 +17,7 @@ const STATUS = {
   {icon:"🎧", title:"Read-Alongs", big:"1 of 6", line:"Book 1 complete • 5 to go in Brightwood", pct:17, removeWhen:"When Brightwood done, move card to next series"},
   {icon:"🎬", title:"Book 1 Cartoon", big:"PAUSED", line:"13 clips done • full narration only", pct:65, removeWhen:"Remove when full-narration cartoon posted"},
   {icon:"📅", title:"Overall Books Plan", big:"JAN", line:"Brightwood Jan 6 • Feb Story Nook launch", pct:20, removeWhen:"Remove when Feb launch done, add next month"},
-  {icon:"📖", title:"DimmiVU Story Nook", big:"LIVE", line:"8 series • Next Book + activities live", pct:90, removeWhen:"Remove when reader launched"}
+  {icon:"📖", title:"DimmiVU Story Nook", big:"LIVE", line:"8 series • adult shelf 14 covers", pct:90, removeWhen:"Remove when reader launched"}
  ],
  cards: [
   {icon:"📚", title:"Brightwood Print Books", big:"5 approved — Book 4 still processing", pct:83, items:[
@@ -28,7 +28,7 @@ const STATUS = {
     ["done","W-9/bank resolved — PayPal payout is fine, nothing to file"]]},
   {icon:"▶️", title:"DimmiVU Kids (YouTube)", big:"Channel live — Book 1 published", pct:50, items:[
     ["done","Book 1 read-along live, made-for-kids"],
-    ["wait","Book 2 Adventure Fair — finishing today, watch/fix backgrounds"],
+    ["wait","Book 2 Adventure Fair — watch/fix backgrounds, not uploaded yet"],
     ["wait","Book 3 Listening Detectives — watch-through, not uploaded"],
     ["wait","Custom thumbnail — after phone verification"]]},
   {icon:"🎧", title:"Read-Alongs (Brightwood)", big:"Book 1 complete — 5 to go", pct:17, items:[
@@ -41,15 +41,17 @@ const STATUS = {
     ["done","All 13 Flow clips assembled (61 sec)"],
     ["pause","Selected-lines cut rejected — paused to think"],
     ["wait","Full narration ~1,440 Flow credits/book — nothing bought"]]},
-  {icon:"👐", title:"Little Hands Big Ideas + Narration", big:"LIVE Dec 27 — shelves even at 8 series", pct:95, items:[
-    ["done","Spaces fixed in Canva, re-uploaded — all 10 live with narration, Worker v15 gate verified"],
-    ["done","My Voice (ages 4–8 confirmed) + Little Discoverers live; 10-book series $19.99 confirmed"],
-    ["done","A Woman Rediscovered + Lead with Purpose — narration live, spot-listen pending"],
-    ["wait","Spot-checks: Little Hands shelf/Book 1 narration, Book 2 locked popup, Next Book"],
-    ["date","Cancel ElevenLabs by Jan 11 — renews Jan 13 at $22"]]},
-  {icon:"📖", title:"DimmiVU Story Nook", big:"Live — 8 series, Next Book + activities Dec 27", pct:90, items:[
+  {icon:"👐", title:"Narration + Adult Shelf", big:"Adult shelf live — 14 covers, all narrated", pct:95, items:[
+    ["done","Little Hands all 10 live with narration — shelves even at 8 series"],
+    ["done","Women, Becoming 5 + Motherhood 6 — narrated, live $4.99/subscription"],
+    ["done","52 Weeks of Leadership Wisdom + The Power of Your Voice — narrated, live"],
+    ["wait","Leadership/voice pages: your Canva alignment, then pages swap (preview-only for now)"],
+    ["wait","Spot-checks: adult shelf, Little Hands Book 1 narration, Next Book"],
+    ["date","Jan 11: ElevenLabs decision — renews Jan 13 at $22; may keep 1 month for Laura's 4 Pippa books"]]},
+  {icon:"📖", title:"DimmiVU Story Nook", big:"Live — 8 series + adult shelf 14 covers", pct:90, items:[
+    ["done","Adult shelf Dec 27 night: Women, Becoming + Motherhood + leadership/voice, featured row 14 covers"],
     ["done","Little Hands live Dec 27 — 4 series ages 2–4 + 4 series ages 4–8, done with series for now"],
-    ["done","Next Book button back; Kids Play Book Activities all 8 series (176 practice pages, recolored)"],
+    ["done","Next Book sticky button + compact symbol controls (you like the setup); Kids Play activities all 8 series"],
     ["done","Print pre-order form: multi-book, tax, full-series bundle discount — you tested, email received"],
     ["done","Order print for anyone, pause below book, 'The End' pages for Discoverers + Hands"],
     ["done","Adult Play Nook live, coloring phone-friendly; email sign-in + icon (iPhone great)"],
@@ -67,7 +69,7 @@ const STATUS = {
   {when:"Wed Dec 30", what:"💬 Elfsight usage check"},
   {when:"Fri Jan 1", what:"🎉 New Year greeting 9 AM • shop closed"},
   {when:"Wed Jan 6", what:"🚀 Brightwood launch"},
-  {when:"Mon Jan 11", what:"🎙️ Cancel ElevenLabs"},
+  {when:"Mon Jan 11", what:"🎙️ ElevenLabs decision (Pippa?)"},
   {when:"Thu Apr 1", what:"🏛️ GA Annual Registration due"}
  ]
 ,
@@ -75,7 +77,7 @@ const STATUS = {
   {date:"2026-12-30",icon:"💬",what:"Elfsight Dimmi usage check",who:"Muse",note:"Dashboard only, no test messages"},
   {date:"2027-01-01",icon:"🎉",what:"New Year greeting 9 AM • shop closed",who:"Muse"},
   {date:"2027-01-06",icon:"🚀",what:"Brightwood print launch",who:"Both"},
-  {date:"2027-01-11",icon:"🎙️",what:"Cancel ElevenLabs",who:"Dana",note:"Renews Jan 13 at $22 if not cancelled"},
+  {date:"2027-01-11",icon:"🎙️",what:"ElevenLabs decision",who:"Dana",note:"Renews Jan 13 at $22; may keep 1 month for Laura's 4 Pippa books"},
   {date:"2027-01-15",icon:"📚",what:"Ingram: submit Little Hearts, Big Feelings",who:"Both"},
   {date:"2027-02-01",icon:"📚",what:"Ingram: submit Little Steps Big Skills",who:"Both"},
   {date:"2027-02-15",icon:"🚀",what:"Little Hearts launch (mid-Feb)",who:"Both"},
