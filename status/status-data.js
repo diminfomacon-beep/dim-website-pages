@@ -51,7 +51,10 @@ const STATUS = {
   {icon:"📖", title:"DimmiVU Story Nook", big:"Live — 8 series + adult shelf 14 covers", pct:90, items:[
     ["done","Adult shelf Dec 27 night: Women, Becoming + Motherhood + leadership/voice, featured row 14 covers"],
     ["done","Little Hands live Dec 27 — 4 series ages 2–4 + 4 series ages 4–8, done with series for now"],
-    ["done","Next Book sticky button + compact symbol controls (you like the setup); Kids Play activities all 8 series"],
+    ["done","Next Book sticky button + compact symbol controls (you like the setup)"],
+    ["done","Dec 28: My Voice, My World all 6 page-2 titles fixed + verified; other series clean"],
+    ["wait","Kids Play activities: only Little Hands, Brightwood + Little Learning Tools pop up — leave as-is; you'll make real activities in Canva, then send to upload"],
+    ["wait","Spot-check My Voice Book 6 page 2 title (fresh refresh if cached)"],
     ["done","Print pre-order form: multi-book, tax, full-series bundle discount — you tested, email received"],
     ["done","Order print for anyone, pause below book, 'The End' pages for Discoverers + Hands"],
     ["done","Adult Play Nook live, coloring phone-friendly; email sign-in + icon (iPhone great)"],
@@ -63,6 +66,7 @@ const STATUS = {
     ["wait","Android dashboard access + status widget setup — untried"],
     ["wait","Payroll: re-enter name in Settings"],
     ["date","Wed Dec 30 — Elfsight Dimmi usage check (no test messages)"],
+    ["done","Dec 28: all MacBid items picked up"],
     ["wait","POS receipt spot-check; 2nd Bluetooth scanner untested"]]}
  ],
  dates: [
