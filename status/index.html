@@ -34,9 +34,12 @@ ul{list-style:none;padding:0;margin:12px 0 0}li{display:flex;gap:9px;align-items
 </div>
 <script src="status-data.js"></script><script>
 /* ===== rendering below — no need to edit ===== */
+window.__statusRender=function(STATUS){
 const pill={done:"DONE",wait:"WAITING",pause:"PAUSED",date:"DATE"};
 document.getElementById("wins").innerHTML=STATUS.wins.map(w=>`<div class="win"><b>${w.big}</b><span>${w.label}</span></div>`).join("");
 document.getElementById("cards").innerHTML=STATUS.cards.map(c=>`<section class="card"><div class="top"><div class="ic">${c.icon}</div><h3>${c.title}</h3></div><div class="big">${c.big}</div><div class="bar"><div class="fill" style="width:${c.pct}%"></div></div><div class="pct">${c.pct}% there</div><ul>${c.items.map(i=>`<li><span class="pill ${i[0]}">${pill[i[0]]}</span><span>${i[1]}</span></li>`).join("")}</ul></section>`).join("");
 document.getElementById("dates").innerHTML=STATUS.dates.map(d=>`<div class="dcard"><b>${d.when}</b><span>${d.what}</span></div>`).join("");
 document.getElementById("updated").textContent=STATUS.updated+" • No business social here — just your projects 💛";
-</script></body></html>
+};
+window.__statusRender(STATUS);
+</script><script src="status-loader.js"></script></body></html>

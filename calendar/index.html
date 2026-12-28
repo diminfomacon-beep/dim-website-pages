@@ -29,6 +29,7 @@ h2{color:#ffd84d;margin:26px 0 10px;font-size:24px}
 <p class="sub" id="updated" style="text-align:center;margin-top:28px"></p>
 </div>
 <script src="../status/status-data.js"></script><script>
+window.__statusRender=function(STATUS){
 const evs=(typeof STATUS!=="undefined"?STATUS.calendar||[]:[]).slice().sort((a,b)=>a.date.localeCompare(b.date));
 const byDate={};evs.forEach(e=>{(byDate[e.date]=byDate[e.date]||[]).push(e)});
 const fmt=d=>new Date(d+"T12:00:00").toLocaleDateString("en-US",{weekday:"short",month:"short",day:"numeric",year:"numeric"});
@@ -46,4 +47,6 @@ for(let i=0;i<7;i++){const d=new Date(2026,11+i,1),y=d.getFullYear(),m=d.getMont
  mh+="</div></section>";}
 document.getElementById("months").innerHTML=mh;
 document.getElementById("updated").textContent=STATUS.updated+" • Muse keeps this current 💛";
-</script></body></html>
+};
+window.__statusRender(STATUS);
+</script><script src="../status/status-loader.js"></script></body></html>

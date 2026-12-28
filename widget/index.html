@@ -39,8 +39,8 @@ function locked(){
  '<li>Add the widget to your home screen. Tap it any time to open the full dashboard.</li></ol>'+
  '<p>Cards come from the same daily status update as the dashboard — nothing extra to maintain.</p></div>';
 }
-function render(){
- var s = (typeof STATUS!=="undefined") ? STATUS : window.STATUS;
+function render(fresh){
+ var s = fresh || ((typeof STATUS!=="undefined") ? STATUS : window.STATUS);
  if(!s || !s.summary){ document.getElementById("app").innerHTML='<div class="locked"><h1>📱 Status Widget</h1><p>Cards could not load — pull to refresh or tap to open the dashboard.</p></div>'; return; }
  var cards = s.summary.slice(0,6).map(function(c){
    return '<div class="card"><div class="ic">'+esc(c.icon)+'</div><div class="big">'+esc(c.big)+'</div>'+
@@ -55,7 +55,8 @@ function render(){
 function loadData(){
  var sc=document.createElement("script");
  sc.src="../status/status-data.js?t="+Math.floor(Date.now()/1800000);
- sc.onload=render; sc.onerror=render;
+ sc.onload=function(){render();var l=document.createElement("script");l.src="../status/status-loader.js";document.head.appendChild(l);}; sc.onerror=function(){render();};
+ window.__statusRender=function(fresh){render(fresh);};
  document.head.appendChild(sc);
 }
 (function(){
