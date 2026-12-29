@@ -19,6 +19,24 @@
   'use strict';
   var OWNER_EMAIL = 'diminfo.macon@gmail.com';
   var SENT_KEY = 'dimDashAccessReqSentAt';
+  var APPROVED_KEY = 'dimDashDeviceApprovedV1';
+  // Durable approved-device marker (Dec 29 fix): Firebase LOCAL
+  // persistence alone was not surviving close/reopen for Dana, so an
+  // approved device also remembers itself in localStorage + a
+  // long-lived cookie. Set only after the owner account signs in
+  // (email link or Google); cleared if a different account appears.
+  function rememberApproved() {
+    try { localStorage.setItem(APPROVED_KEY, '1'); } catch (e) {}
+    try { document.cookie = APPROVED_KEY + '=1; Max-Age=34560000; Path=/; SameSite=Lax' + (location.protocol === 'https:' ? '; Secure' : ''); } catch (e) {}
+  }
+  function forgetApproved() {
+    try { localStorage.removeItem(APPROVED_KEY); } catch (e) {}
+    try { document.cookie = APPROVED_KEY + '=; Max-Age=0; Path=/; SameSite=Lax'; } catch (e) {}
+  }
+  function hasApproved() {
+    try { if (localStorage.getItem(APPROVED_KEY) === '1') return true; } catch (e) {}
+    return document.cookie.split(';').some(function (c) { return c.trim() === APPROVED_KEY + '=1'; });
+  }
   // Old self-set-code keys: clear so they can never unlock anything.
   ['dimDashCodeHashV1','dimDashCodeSaltV1','dimDashUnlockedV1'].forEach(function(k){
     try { localStorage.removeItem(k); } catch (e) {}
@@ -89,7 +107,10 @@
       msg.textContent = 'Opening Google sign-in…';
       var provider = new firebase.auth.GoogleAuthProvider();
       provider.setCustomParameters({ login_hint: OWNER_EMAIL });
-      auth.signInWithPopup(provider).catch(function (e) {
+      // Redirect (not popup) so the grant lands in this same browser
+      // view that Dana reopens later; popups on phones can sign in
+      // inside a throwaway view whose storage is then discarded.
+      auth.signInWithRedirect(provider).catch(function (e) {
         msg.textContent = 'Google sign-in did not finish (' + (e && e.code ? e.code : 'error') + ').';
       });
     };
@@ -99,7 +120,7 @@
     // Show the gate immediately so content never flashes; auth check
     // below removes it for an already-approved device.
     var pendingNote = 'Checking this device…';
-    showGate(null, pendingNote);
+    if (hasApproved()) unlock(); else showGate(null, pendingNote);
     var reqBtn = document.getElementById('dim-gate-request');
     var gBtn = document.getElementById('dim-gate-google');
     if (reqBtn) reqBtn.disabled = true;
@@ -142,14 +163,22 @@
               showGate(auth, 'That approval link was expired or already used. Tap Request access for a fresh one.');
             });
         }
-        return finishing.then(function () {
+        return finishing
+          .then(function () { return auth.getRedirectResult ? auth.getRedirectResult().catch(function () {}) : null; })
+          .then(function () { return auth.authStateReady ? auth.authStateReady().catch(function () {}) : null; })
+          .then(function () {
           auth.onAuthStateChanged(function (user) {
             if (user && (user.email || '').toLowerCase() === OWNER_EMAIL) {
+              rememberApproved();
               unlock();
             } else if (user) {
+              forgetApproved();
+              document.documentElement.classList.add('dim-locked');
               auth.signOut();
               showGate(auth, 'That account is not approved for the dashboard. The request email goes to ' + OWNER_EMAIL + ' only.');
               enableButtons();
+            } else if (hasApproved()) {
+              unlock();
             } else {
               showGate(auth);
               enableButtons();
