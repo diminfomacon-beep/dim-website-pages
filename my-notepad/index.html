@@ -245,7 +245,7 @@
     border: 1px solid #d8cfc2; border-radius: 9px; padding: 7px 8px;
     font-size: 14px; background: #fff; color: #333; flex: 1; min-width: 0;
   }
-  #calBtn {
+  #calBtn, #filesBtn {
     border: 1.5px solid #5b2a86; background: #fff; color: #5b2a86; border-radius: 9px;
     padding: 7px 13px; font-size: 14px; font-weight: 700; flex: none;
   }
@@ -315,6 +315,20 @@
     display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 5px;
   }
   #calBdays { padding: 6px 14px 40px; }
+  /* ---------- Files (private, cross-device) ---------- */
+  #filesOverlay { position: fixed; inset: 0; z-index: 50; background: #f7f4ef; display: none; flex-direction: column; overflow-y: auto; }
+  #filesOverlay.open { display: flex; }
+  .files-top { display:flex; align-items:center; gap:6px; padding:calc(12px + env(safe-area-inset-top)) 12px 10px; background:#5b2a86; color:#fff; position:sticky; top:0; z-index:2; }
+  .files-top button { border:none; background:rgba(255,255,255,.18); color:#fff; border-radius:9px; padding:8px 11px; font-size:15px; font-weight:600; }
+  .files-top .spacer{flex:1} .files-top span{font-size:17px;font-weight:700}
+  #filesBody{padding:14px 14px 40px} #uploadBtn{width:100%;border:none;background:#5b2a86;color:#fff;border-radius:12px;padding:14px;font-size:16px;font-weight:700}
+  #filesMsg{font-size:13px;color:#666;text-align:center;margin:10px 4px;line-height:1.45}
+  #filesProgress{display:none;height:10px;background:#e9def8;border-radius:6px;overflow:hidden;margin:10px 0}
+  #filesBar{height:100%;width:0;background:#5b2a86;transition:width .2s}
+  .file-card{background:#fff;border-radius:12px;padding:12px 13px;margin-bottom:9px;box-shadow:0 1px 3px rgba(0,0,0,.07)}
+  .file-card b{display:block;font-size:15px;word-break:break-all} .file-card .meta{font-size:12px;color:#999;margin:3px 0 9px}
+  .file-card button{border:1.5px solid #5b2a86;background:#fff;color:#5b2a86;border-radius:9px;padding:8px 12px;font-size:14px;font-weight:700;margin-right:7px}
+  .file-card button.del{border-color:#e5b4ae;color:#c0392b}
 </style>
 <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
@@ -348,6 +362,7 @@
     <option value="reminder">Reminder date</option>
   </select>
   <button id="calBtn" title="Calendar with reminders, birthdays and holidays">📅 Calendar</button>
+  <button id="filesBtn" title="Your private files, on both phones">📁 Files</button>
 </div>
 <div id="remindBanner"></div>
 <div id="list"></div>
@@ -415,6 +430,17 @@
   <div id="calDay"></div>
   <div class="cal-legend"><span class="lg"><i style="background:#5b2a86"></i>Reminder</span><span class="lg"><i style="background:#e75480"></i>Birthday</span><span class="lg"><i style="background:#2e7d32"></i>Holiday</span></div>
   <div id="calBdays"></div>
+</div>
+
+<div id="filesOverlay">
+  <div class="files-top"><span>📁 My Files</span><span class="spacer"></span><button id="filesClose">Done</button></div>
+  <div id="filesBody">
+    <button id="uploadBtn">⬆ Upload a file</button>
+    <input type="file" id="fileInput" multiple hidden>
+    <div id="filesProgress"><div id="filesBar"></div></div>
+    <div id="filesMsg">Private transfer only: upload on one phone, download on the other. Files auto-delete 24 hours after upload. Up to 100 MB per file — keep this open while it uploads.</div>
+    <div id="filesList"></div>
+  </div>
 </div>
 
 <div id="drawOverlay">
@@ -1483,6 +1509,108 @@ importFile.addEventListener('change', () => {
   importFile.value = '';
 });
 
+
+/* ---------- Files: private cross-device transfer ----------
+   Files are split into chunks in Firestore under the signed-in user's
+   own folder (notepadFiles/{uid}/...), so only that sign-in can read
+   them (rules enforce uid match). No public links. */
+const filesOverlay=document.getElementById('filesOverlay');
+const filesList=document.getElementById('filesList');
+const filesMsg=document.getElementById('filesMsg');
+const filesProgress=document.getElementById('filesProgress');
+const filesBar=document.getElementById('filesBar');
+let filesUnsub=null, filesBusy=false;
+const FILE_CHUNK=550000, FILE_MAX=100*1024*1024;
+function fmtSize(n){ if(n<1024)return n+' B'; if(n<1048576)return (n/1024).toFixed(1)+' KB'; return (n/1048576).toFixed(1)+' MB'; }
+function filesRef(){ return db.collection('notepadFiles').doc(currentUid).collection('files'); }
+document.getElementById('filesBtn').onclick=()=>{ filesOverlay.classList.add('open'); refreshFiles(); };
+document.getElementById('filesClose').onclick=()=>filesOverlay.classList.remove('open');
+function refreshFiles(){
+  if(!currentUid||!db){ filesList.innerHTML='<div class="empty">Sign in to sync first (top of the notes page),<br>then your files will show here on both phones.</div>'; return; }
+  if(filesUnsub) return;
+  filesUnsub=filesRef().orderBy('created','desc').onSnapshot(snap=>{
+    if(snap.empty){ filesList.innerHTML='<div class="empty">No files yet.<br>Tap Upload on one phone, then download it here on the other.</div>'; return; }
+    filesList.innerHTML='';
+    snap.forEach(doc=>{
+      const f=doc.data();
+      const exp=f.expiresAt&&f.expiresAt.toMillis?f.expiresAt.toMillis():(f.created||0)+86400000;
+      if(Date.now()>exp){ deleteFile(doc.id,f,true); return; }
+      if(!f.complete) return;
+      const card=document.createElement('div'); card.className='file-card';
+      card.innerHTML='<b></b><div class="meta">'+fmtSize(f.size||0)+' · deletes in '+Math.max(1,Math.round((exp-Date.now())/3600000))+'h</div>';
+      card.querySelector('b').textContent=f.name||'file';
+      const dl=document.createElement('button'); dl.textContent='⬇ Download';
+      dl.onclick=()=>downloadFile(doc.id,f,dl);
+      const del=document.createElement('button'); del.className='del'; del.textContent='Delete';
+      del.onclick=()=>deleteFile(doc.id,f);
+      card.appendChild(dl); card.appendChild(del); filesList.appendChild(card);
+    });
+    if(!filesList.children.length) filesList.innerHTML='<div class="empty">No finished files yet.</div>';
+  },e=>{ filesMsg.textContent=(e&&e.code==='permission-denied')
+    ? 'Files are blocked — one Firebase setting to turn on (ask Muse).'
+    : 'Could not load files — check your connection.'; });
+}
+function bufToB64(buf){ let bin=''; const b=new Uint8Array(buf); for(let i=0;i<b.length;i+=32768) bin+=String.fromCharCode.apply(null,b.subarray(i,i+32768)); return btoa(bin); }
+function b64ToBuf(b64){ const bin=atob(b64); const b=new Uint8Array(bin.length); for(let i=0;i<bin.length;i++)b[i]=bin.charCodeAt(i); return b; }
+document.getElementById('uploadBtn').onclick=()=>{
+  if(!currentUid){ alert('Sign in to sync first (top of the notes page), then upload.'); return; }
+  document.getElementById('fileInput').click();
+};
+document.getElementById('fileInput').addEventListener('change',async ev=>{
+  const files=[...ev.target.files]; ev.target.value='';
+  if(!files.length||filesBusy) return; filesBusy=true;
+  try{
+    for(const file of files){
+      if(file.size>FILE_MAX){ alert(file.name+' is over 100 MB — too big for this.'); continue; }
+      const chunks=Math.max(1,Math.ceil(file.size/FILE_CHUNK));
+      const ref=filesRef().doc();
+      filesProgress.style.display='block'; filesBar.style.width='0%';
+      filesMsg.textContent='Uploading '+file.name+'… keep this open.';
+      await ref.set({name:file.name,size:file.size,type:file.type||'application/octet-stream',created:Date.now(),expiresAt:new Date(Date.now()+86400000),chunks,complete:false});
+      for(let i=0;i<chunks;i++){
+        const buf=await file.slice(i*FILE_CHUNK,(i+1)*FILE_CHUNK).arrayBuffer();
+        await ref.collection('chunks').doc(String(i)).set({i,data:bufToB64(buf)});
+        filesBar.style.width=Math.round((i+1)/chunks*100)+'%';
+      }
+      await ref.update({complete:true});
+      filesMsg.textContent='✅ '+file.name+' uploaded — open Files on your other phone to download it.';
+    }
+  }catch(e){
+    filesMsg.textContent=(e&&e.code==='permission-denied')
+      ? 'Upload blocked — one Firebase setting to turn on (ask Muse).'
+      : 'Upload did not finish — check your connection and try again.';
+  }finally{ filesBusy=false; setTimeout(()=>{filesProgress.style.display='none';},800); }
+});
+async function downloadFile(id,f,btn){
+  if(filesBusy) return; filesBusy=true; btn.textContent='Downloading…';
+  try{
+    const snap=await filesRef().doc(id).collection('chunks').orderBy('i').get();
+    const parts=[]; snap.forEach(d=>parts.push(b64ToBuf(d.data().data)));
+    if(parts.length!==f.chunks) throw new Error('incomplete');
+    const blob=new Blob(parts,{type:f.type||'application/octet-stream'});
+    const file=new File([blob],f.name,{type:blob.type});
+    if(navigator.canShare&&navigator.canShare({files:[file]})){
+      await navigator.share({files:[file],title:f.name});
+    }else{
+      const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=f.name;
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+    }
+    btn.textContent='⬇ Download';
+  }catch(e){ if(e&&e.name!=='AbortError') alert('Download did not finish — try again.'); btn.textContent='⬇ Download'; }
+  finally{ filesBusy=false; }
+}
+async function deleteFile(id,f,silent){
+  if(!silent&&!confirm('Delete '+f.name+' from both phones?')) return;
+  try{
+    const ref=filesRef().doc(id);
+    const snap=await ref.collection('chunks').get();
+    let batch=db.batch(),n=0;
+    for(const d of snap.docs){ batch.delete(d.ref); if(++n===400){await batch.commit();batch=db.batch();n=0;} }
+    batch.delete(ref); await batch.commit();
+  }catch(e){ if(!silent) alert('Could not delete — try again.'); }
+}
+
 /* ---------- Sync between phones (Firebase, same project as the website forms) ---------- */
 const syncBtn = document.getElementById('syncBtn');
 const syncStatus = document.getElementById('syncStatus');
@@ -1519,9 +1647,11 @@ function initFirebase() {
         syncBtn.textContent = '☁️ Synced as ' + (user.displayName || user.email || 'you');
         setStatus('Connecting…');
         startSync();
+        if(filesOverlay.classList.contains('open')) refreshFiles();
       } else {
         currentUid = null;
         if (unsub) { unsub(); unsub = null; }
+        if (filesUnsub) { filesUnsub(); filesUnsub = null; }
         syncBtn.textContent = '☁️ Sign in to sync';
         setStatus('Saved on this phone only');
       }
